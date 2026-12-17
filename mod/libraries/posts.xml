@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training: teacher post, owned by the mod (the game's trainee_individual is left untouched).
+     The post needs a station connection with its tag (libraries/defaults.xml). control="trainee": control type of
+     trainee_individual; a control type unknown to the engine makes the assigned officer vanish (test 008). -->
+<diff>
+  <add sel="/posts">
+    <post id="arck_teacher" name="{79314,21}" femalename="{79314,22}" description="{79314,24}" icon="engineer" type="officer" tag="arck_teacher" control="trainee" independent="true" />
+  </add>
+</diff>

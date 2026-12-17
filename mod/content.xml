@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<content id="arck_training" version="018" name="Arck Training (prototype)" description="Prototype: station training module for the player's personnel. Version 018: training module unlocked by a research at the HQ, with windows on its slanted panels; training sessions with the mod's own teacher post and student role (30-minute cycles, at most 10 students, lock during a session)." author="Arckame" date="2026-11-22" enabled="1" save="0">
+  <text language="33" name="Arck Training (prototype)" description="Prototype : module de station pour former le personnel du joueur. Version 018 : module de formation débloqué par une recherche au QG, avec des baies vitrées sur ses panneaux inclinés ; sessions de formation avec un poste de professeur et un rôle d'étudiant propres au mod (cycles de 30 minutes, 10 étudiants au plus, verrou pendant une session)." />
+  <dependency version="900" />
+</content>

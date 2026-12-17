@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le texte entre parenthèses est un commentaire dans les fichiers de textes d'X4 : écrire \( et \) pour des
+     parenthèses visibles. -->
+<language id="33">
+  <page id="79314" title="Arck Training" descr="Textes du mod Arck Training" voice="no">
+    <t id="1">Étudiant</t>
+    <t id="2">Étudiante</t>
+    <t id="3">Étudiants</t>
+    <t id="4">Étudiant d'un module de formation.</t>
+    <t id="21">Professeur</t>
+    <t id="22">Professeure</t>
+    <t id="24">Professeur d'un module de formation.</t>
+    <t id="41">Compétence affichée</t>
+    <t id="42">Compétences enseignées \(moyenne\)</t>
+    <t id="43">Niveau du professeur atteint : plus de progrès dans cette compétence.</t>
+    <t id="44">Moral maximal atteint.</t>
+    <t id="45">Les étudiants ne peuvent pas dépasser le professeur dans une compétence enseignée.</t>
+    <t id="46">en route</t>
+    <t id="47">départ</t>
+    <t id="48">Cette personne part vers un autre poste.</t>
+    <t id="49">Le professeur n'est pas encore à bord.</t>
+    <t id="50">Session</t>
+    <t id="51">max</t>
+    <t id="101">Module de formation</t>
+    <t id="102">Formation</t>
+    <t id="103">Module de station où un professeur forme jusqu'à dix étudiants au pilotage, à l'ingénierie, à l'abordage et à la gestion. Les sessions se lancent depuis l'onglet Équipage de la station.</t>
+    <t id="111">Module de formation</t>
+    <t id="112">Débloque le module de formation : un module de station où un professeur forme jusqu'à dix de vos employés.</t>
+  </page>
+</language>

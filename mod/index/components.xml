@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training: components of the mod (extension index files are merged with the game's, as the DLCs do). -->
+<index>
+  <entry name="arck_training_module" value="extensions\arck_training\assets\structures\connectionmodules\arck_training_module" />
+</index>

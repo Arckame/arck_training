@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training: station connection for the teacher post of libraries/posts.xml.
+     Added to every station until the training module exists (its component will carry the connection); meanwhile the
+     Lua side hides the teacher post on stations without the module. -->
+<diff>
+  <add sel="/defaults/dataset[@class='station']/connections">
+    <connection name="arck_teacher" tags="arck_teacher" value="1" />
+  </add>
+</diff>

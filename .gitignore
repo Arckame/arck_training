@@ -1,0 +1,31 @@
+# Environnement local (propre à la machine)
+.claude/
+docker/
+Makefile
+CLAUDE.md
+.idea/
+
+# Archives de distribution du mod
+*.zip
+
+# Fichiers d'éditeur et de système
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Liens vers les journaux du jeu (propres à la machine)
+logs/
+
+# Paquet du mod généré par make build
+build/
+
+# Captures d'écran des sessions de test (non versionnées)
+debug_png/
+
+# Sauvegardes du jeu déposées pour analyse (volumineuses)
+game-save/
+
+# Cache Python des scripts de tools/
+__pycache__/

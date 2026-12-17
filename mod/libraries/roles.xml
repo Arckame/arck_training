@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training: student role, owned by the mod (the game's trainee_group is left untouched).
+     Own tag: the game's trainee features (crew transfer, sliders, terraforming) ignore it. -->
+<diff>
+  <add sel="/roles">
+    <role id="arck_student" name="{79314,1}" femalename="{79314,2}" pluralname="{79314,3}" description="{79314,4}" tag="arck_student" type="crowd" icon="pilot" independent="true" />
+  </add>
+</diff>

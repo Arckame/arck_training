@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon name="arck_training" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../ui/core/coreaddon.xsd">
+  <environment type="menus">
+    <file name="ui\arck_training.lua" />
+    <dependency name="ego_detailmonitorHelper" />
+    <dependency name="ego_detailmonitor" />
+    <dependency name="ego_interactmenu" />
+  </environment>
+</addon>

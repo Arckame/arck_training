@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training: training module (macro). Based on struct_arg_base_01_macro; build sets of a player module as the
+     game's research-unlocked welfare modules (factory, headquarters_player). Class welfaremodule: the station planner groups modules by class
+     ("Welfare Modules"); no <workforce> property, so no workforce bonus. -->
+<macros>
+  <macro name="arck_training_module_macro" class="welfaremodule">
+    <component ref="arck_training_module" />
+    <properties>
+      <identification name="{79314,101}" shortname="{79314,102}" makerrace="argon" description="{79314,103}" />
+      <build>
+        <sets>
+          <set ref="factory" />
+          <set ref="headquarters_player" />
+        </sets>
+      </build>
+      <hull max="150000" />
+    </properties>
+  </macro>
+</macros>

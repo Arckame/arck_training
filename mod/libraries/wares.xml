@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training: training module and its research.
+     - module_arck_training_01: 1.5 x the game's module_arg_conn_base_01 (price, production time, resources). No owner nor
+       licence, tags "missiononly module": like the game's research-unlocked welfare modules
+       (module_gen_welfare_gamblinghall_01), the blueprint is only given by script (md/arck_training.xml, once the research
+       is done); NPC factions do not build it.
+     - research_arck_training_module: research at the player HQ, 10 min, about 250 000 Cr of common resources at average
+       prices (advanced electronics, microchips, scanning arrays: simulators and course material; medical supplies, food
+       rations, hull parts: housing the students). Shown in the research menu once known (add_encyclopedia_entry
+       type="researchables", md/arck_training.xml). -->
+<diff>
+  <add sel="/wares">
+    <ware id="module_arck_training_01" name="{79314,101}" description="{79314,103}" transport="container" volume="1" tags="missiononly module">
+      <price min="138545" average="162993" max="187442" />
+      <production time="89" amount="1" method="default" name="{20206,101}">
+        <primary>
+          <ware ware="claytronics" amount="21" />
+          <ware ware="energycells" amount="41" />
+          <ware ware="hullparts" amount="75" />
+        </primary>
+      </production>
+      <component ref="arck_training_module_macro" />
+    </ware>
+    <ware id="research_arck_training_module" name="{79314,111}" description="{79314,112}" transport="research" volume="1" tags="research" sortorder="305">
+      <price min="1" average="1" max="1" />
+      <research time="600">
+        <primary>
+          <ware ware="advancedelectronics" amount="80" />
+          <ware ware="microchips" amount="60" />
+          <ware ware="scanningarrays" amount="40" />
+          <ware ware="medicalsupplies" amount="500" />
+          <ware ware="foodrations" amount="1000" />
+          <ware ware="hullparts" amount="75" />
+        </primary>
+      </research>
+    </ware>
+  </add>
+</diff>

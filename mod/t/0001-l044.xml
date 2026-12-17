@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text in parentheses is a comment in X4 text files: write \( and \) for visible parentheses. -->
+<language id="44">
+  <page id="79314" title="Arck Training" descr="Texts of the Arck Training mod" voice="no">
+    <t id="1">Student</t>
+    <t id="2">Student</t>
+    <t id="3">Students</t>
+    <t id="4">Student of a training module.</t>
+    <t id="21">Teacher</t>
+    <t id="22">Teacher</t>
+    <t id="24">Teacher of a training module.</t>
+    <t id="41">Displayed skill</t>
+    <t id="42">Skills taught \(average\)</t>
+    <t id="43">Teacher's level reached: no more progress in this skill.</t>
+    <t id="44">Maximum morale reached.</t>
+    <t id="45">Students cannot go beyond the teacher in a skill taught.</t>
+    <t id="46">en route</t>
+    <t id="47">leaving</t>
+    <t id="48">This person is leaving for another workplace.</t>
+    <t id="49">The teacher is not on board yet.</t>
+    <t id="50">Session</t>
+    <t id="51">max</t>
+    <t id="101">Training Module</t>
+    <t id="102">Training</t>
+    <t id="103">Station module where a teacher trains up to ten students in piloting, engineering, boarding and management. Training sessions are started from the crew tab of the station.</t>
+    <t id="111">Training Module</t>
+    <t id="112">Unlocks the training module: a station module where a teacher trains up to ten of your employees.</t>
+  </page>
+</language>

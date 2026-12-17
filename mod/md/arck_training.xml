@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training, version 013: training sessions with the mod's own teacher post and student role.
+     - Module and research (libraries/wares.xml): the research research_arck_training_module is made known to the
+       research menu on every game load; once done, the blueprint of module_arck_training_01 (macro
+       arck_training_module_macro) is given (OnGameLoaded, OnResearchUnlocked).
+     - Equipped stations (library IsEquipped): player stations with an operational training module, listed in
+       global.$ArckTraining_Equipped on every game load and when a player build completes modules (OnModuleBuilt);
+       a station that lost its module is dropped by FixTransfers. Each change is sent to the Lua side
+       (ui/arck_training.lua): "arckTrainingEquipped" / "arckTrainingUnequipped" (param = station).
+     - Sessions: global.$ArckTraining_Sessions, table station -> table[$start, $end, $total (cycles), $done, $next (time
+       of the next cycle)]. A station without entry has no session.
+     - The Lua side starts / cancels a session through the crew tab of the station:
+       AddUITriggeredEvent("ArckTraining", "start_<cycles>" | "cancel", station).
+     - Teacher and students: post arck_teacher and role arck_student, defined by the mod (libraries/posts.xml,
+       libraries/roles.xml) so that the game's trainees (trainee_individual / trainee_group, terraforming) are never
+       used. Lookups in global.$ArckTraining_TeacherPost / global.$ArckTraining_StudentRole (library Setup).
+     - Start: 1 teacher and at least 1 student on board are required;
+       costs, per cycle, 200 Cr for the teacher plus 100 Cr per student, paid at once for
+       all cycles (no refund on cancellation). Duration 30 min to 24 h in steps of 30 min
+       (1 to 48 cycles), one cycle every global.$ArckTraining_CycleTime (30 min).
+     - Cycle (library Cycle): for each student on board, at most 1 skill point per cycle: eligible skills = those among
+       piloting, engineering, boarding and management lower than the teacher's; if any, 50 % chance of progress, then
+       +1 point to one of them drawn uniformly (so never above the teacher). Morale, apart: 50 % chance of +1 point for
+       each student and for the teacher, up to 15.
+     - The session goes on while the prerequisite holds (someone may be moved by another script), and stops otherwise.
+       Destroyed station: the session is dropped. End, cancellation and stop: simple notification.
+     - After each change, the state of the station is sent to the Lua side (library SendState): event
+       "arckTrainingState" (param = station) followed by "arckTrainingStateData" (param = "idle" or
+       "running;<end time>;<cycles done>;<cycles total>"), with "arckTrainingTeacher" in between (param = the teacher
+       assigned to the station, on board or on the way, or 'none'): the Lua side cannot read who holds the mod's post.
+       Resent by FixTransfers when the teacher changes (global.$ArckTraining_Teachers: station -> teacher last sent).
+     Every log line starts with [ArckTraining]. -->
+<mdscript name="ArckTraining" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
+  <cues>
+    <cue name="OnGameLoaded" instantiate="true">
+      <conditions>
+        <event_game_loaded />
+      </conditions>
+      <delay exact="5s" />
+      <actions>
+        <run_actions ref="Setup" />
+        <add_encyclopedia_entry type="researchables" item="'research_arck_training_module'" />
+        <do_if value="ware.research_arck_training_module.research.unlocked">
+          <add_blueprints wares="ware.module_arck_training_01" />
+        </do_if>
+        <debug_text text="'[ArckTraining] Research done: ' + ware.research_arck_training_module.research.unlocked + ' | module blueprint: ' + player.blueprints.{ware.module_arck_training_01}.any.exists" filter="error" />
+        <set_value name="global.$ArckTraining_Equipped" exact="[]" />
+        <find_station name="$Stations" owner="faction.player" space="player.galaxy" multiple="true" />
+        <do_for_each name="$Station" in="$Stations">
+          <run_actions ref="IsEquipped" result="$IsEquipped">
+            <param name="Station" value="$Station" />
+          </run_actions>
+          <do_if value="$IsEquipped">
+            <append_to_list name="global.$ArckTraining_Equipped" exact="$Station" />
+            <debug_text text="'[ArckTraining] Equipped station: ' + $Station.knownname + ' ' + $Station.idcode + ' | teacher=' + @$Station.assignedcontrolentity.{global.$ArckTraining_TeacherPost}.knownname + ' | students listed / on board=' + $Station.people.{global.$ArckTraining_StudentRole}.count + ' / ' + $Station.availablepeople.{global.$ArckTraining_StudentRole}.count + ' | session=' + global.$ArckTraining_Sessions.{$Station}?" filter="error" />
+            <raise_lua_event name="'arckTrainingEquipped'" param="$Station" />
+            <run_actions ref="SendState">
+              <param name="Station" value="$Station" />
+            </run_actions>
+          </do_if>
+        </do_for_each>
+      </actions>
+    </cue>
+
+    <library name="Setup" purpose="run_actions">
+      <actions>
+        <do_if value="not global.$ArckTraining_Sessions?">
+          <set_value name="global.$ArckTraining_Sessions" exact="table[]" />
+        </do_if>
+        <do_if value="not global.$ArckTraining_Arrivals?">
+          <set_value name="global.$ArckTraining_Arrivals" exact="table[]" />
+        </do_if>
+        <do_if value="not global.$ArckTraining_Teachers?">
+          <set_value name="global.$ArckTraining_Teachers" exact="table[]" />
+        </do_if>
+        <set_value name="global.$ArckTraining_TeacherPost" exact="controlpost.{'arck_teacher'}" />
+        <set_value name="global.$ArckTraining_StudentRole" exact="entityrole.{'arck_student'}" />
+        <set_value name="global.$ArckTraining_CycleTime" exact="30min" />
+      </actions>
+    </library>
+
+    <!-- Player station with at least one operational training module. -->
+    <library name="IsEquipped" purpose="run_actions">
+      <params>
+        <param name="Station" />
+      </params>
+      <actions>
+        <do_if value="not $Station.exists or not $Station.isplayerowned or not $Station.isclass.station">
+          <return value="false" />
+        </do_if>
+        <find_object_component name="$Modules" object="$Station" macro="macro.arck_training_module_macro" multiple="true" />
+        <do_for_each name="$Module" in="$Modules">
+          <do_if value="$Module.isoperational">
+            <return value="true" />
+          </do_if>
+        </do_for_each>
+        <return value="false" />
+      </actions>
+    </library>
+
+    <!-- Research done: blueprint of the module. -->
+    <cue name="OnResearchUnlocked" instantiate="true">
+      <conditions>
+        <event_player_research_unlocked ware="ware.research_arck_training_module" />
+      </conditions>
+      <actions>
+        <add_blueprints wares="ware.module_arck_training_01" />
+        <debug_text text="'[ArckTraining] Research done: module blueprint given'" filter="error" />
+        <show_notification text="['Training', 'Training module blueprint unlocked']" />
+      </actions>
+    </cue>
+
+    <!-- Modules completed on a player station: newly equipped? -->
+    <cue name="OnModuleBuilt" instantiate="true">
+      <conditions>
+        <event_player_build_finished_components />
+        <check_value value="@event.param.buildanchor.isclass.station" />
+      </conditions>
+      <actions>
+        <run_actions ref="Setup" />
+        <set_value name="$Station" exact="event.param.buildanchor" />
+        <do_if value="not global.$ArckTraining_Equipped?">
+          <set_value name="global.$ArckTraining_Equipped" exact="[]" />
+        </do_if>
+        <do_if value="global.$ArckTraining_Equipped.indexof.{$Station} == 0">
+          <run_actions ref="IsEquipped" result="$IsEquipped">
+            <param name="Station" value="$Station" />
+          </run_actions>
+          <do_if value="$IsEquipped">
+            <append_to_list name="global.$ArckTraining_Equipped" exact="$Station" />
+            <debug_text text="'[ArckTraining] Station equipped: ' + $Station.knownname + ' ' + $Station.idcode" filter="error" />
+            <raise_lua_event name="'arckTrainingEquipped'" param="$Station" />
+            <run_actions ref="SendState">
+              <param name="Station" value="$Station" />
+            </run_actions>
+          </do_if>
+        </do_if>
+      </actions>
+    </cue>
+
+    <!-- Students and teacher that stay stuck "en route". The game's NPC state machine (md/npc_state_machines.xml) picks the behaviour
+         of an instanced NPC from hard-coded roles: an instanced NPC (e.g. a former officer) assigned to the mod's role on
+         another object gets an idle state and never travels. Its person entry on the station stays in transit. Fix, as the
+         game does for left-over trainees (patch 6 of NPC_State_Machines): clear the transit flag of the person entry and
+         destroy the instance. Same for an instance on board (e.g. teacher turned student on the same station): the game's
+         group trainees leave through STATE_despawn, the mod's role stays idle and would be listed twice in the crew tab
+         (as an employee on board and as a student). Non-instanced people travel normally (crew transfer pod) and are not concerned.
+         Same for the teacher (an entity, always instanced): the game assigns the post at once (init="false", in transit)
+         and lets the state machine bring the NPC; with the mod's post, it never comes. Fix, as the game does for a hidden
+         manager: assign_control_entity transfer="true" moves the teacher on board. -->
+    <cue name="FixTransfers" instantiate="true" checkinterval="15s">
+      <conditions>
+        <check_value value="global.$ArckTraining_Equipped? and global.$ArckTraining_Equipped.count gt 0 and global.$ArckTraining_StudentRole? and global.$ArckTraining_Teachers? and global.$ArckTraining_Arrivals?" />
+      </conditions>
+      <actions>
+        <!-- stations that lost their module (destroyed, sold, ...) -->
+        <do_for_each name="$Station" in="global.$ArckTraining_Equipped.clone">
+          <run_actions ref="IsEquipped" result="$IsEquipped">
+            <param name="Station" value="$Station" />
+          </run_actions>
+          <do_if value="not $IsEquipped">
+            <remove_from_list name="global.$ArckTraining_Equipped" exact="$Station" />
+            <debug_text text="'[ArckTraining] Station no longer equipped: ' + @$Station.knownname" filter="error" />
+            <do_if value="$Station.exists">
+              <raise_lua_event name="'arckTrainingUnequipped'" param="$Station" />
+            </do_if>
+          </do_if>
+        </do_for_each>
+        <do_for_each name="$Station" in="global.$ArckTraining_Equipped">
+          <do_if value="$Station.exists">
+            <do_for_each name="$Template" in="$Station.people.{global.$ArckTraining_StudentRole}.list">
+              <set_value name="$Instance" exact="$Station.roleentity.{$Template}" />
+              <do_if value="$Instance and $Instance.exists">
+                <set_value name="$Place" exact="true" />
+                <do_if value="$Instance.controllable != $Station">
+                  <run_actions ref="TravelDone" result="$Place">
+                    <param name="Actor" value="$Instance" />
+                    <param name="Station" value="$Station" />
+                    <param name="Name" value="'Student ' + $Station.people.{$Template}.name" />
+                  </run_actions>
+                </do_if>
+                <do_else>
+                  <debug_text text="'[ArckTraining] Student ' + $Station.people.{$Template}.name + ': character left on board of ' + $Station.knownname + ' removed'" filter="error" />
+                </do_else>
+                <do_if value="$Place">
+                  <set_npc_template_traits object="$Station" template="$Template" intransit="false" temporary="false" hidden="false" busy="false" />
+                  <destroy_object object="$Instance" />
+                </do_if>
+              </do_if>
+            </do_for_each>
+            <set_value name="$Teacher" exact="$Station.assignedcontrolentity.{global.$ArckTraining_TeacherPost}" />
+            <do_if value="$Teacher and $Teacher.exists and $Teacher.controllable != $Station">
+              <run_actions ref="TravelDone" result="$Place">
+                <param name="Actor" value="$Teacher" />
+                <param name="Station" value="$Station" />
+                <param name="Name" value="'Teacher ' + $Teacher.knownname" />
+              </run_actions>
+              <do_if value="$Place">
+                <assign_control_entity actor="$Teacher" object="$Station" post="global.$ArckTraining_TeacherPost" transfer="true" />
+                <set_entity_traits entity="$Teacher" intransit="false" hidden="false" />
+              </do_if>
+            </do_if>
+            <!-- new teacher (hired, moved away): tell the Lua side -->
+            <do_if value="@global.$ArckTraining_Teachers.{$Station} != $Teacher">
+              <run_actions ref="SendState">
+                <param name="Station" value="$Station" />
+              </run_actions>
+            </do_if>
+          </do_if>
+        </do_for_each>
+        <!-- forget the travels of characters that no longer exist (placed, or moved again) -->
+        <do_for_each name="$Actor" in="global.$ArckTraining_Arrivals.keys.list">
+          <do_if value="not $Actor.exists">
+            <remove_value name="global.$ArckTraining_Arrivals.{$Actor}" />
+          </do_if>
+        </do_for_each>
+      </actions>
+    </cue>
+
+    <!-- Simulated travel of a stuck character (FixTransfers): the first time it is seen, its arrival time is computed
+         (30 s plus 1 s per 500 m in the same sector, or 60 s plus 2 min per gate, at most 10 min) and kept in
+         global.$ArckTraining_Arrivals (actor -> time); returns true once that time is reached. Meanwhile, the person is
+         shown "en route" in the crew tab (person entry still in transit, teacher not on board). -->
+    <library name="TravelDone" purpose="run_actions">
+      <params>
+        <param name="Actor" />
+        <param name="Station" />
+        <param name="Name" />
+      </params>
+      <actions>
+        <do_if value="not global.$ArckTraining_Arrivals.{$Actor}?">
+          <set_value name="$From" exact="$Actor.controllable" />
+          <set_value name="$Gates" exact="if $From and $From.sector and $Station.sector then @$From.gatedistance.{$Station.sector} else -1" />
+          <do_if value="$Gates == 0">
+            <set_value name="$Time" exact="30s + (@$From.distanceto.{$Station} / 500m)s" comment="(...)s: retyped as a time, as the game's scripts do (length / length keeps the length type)" />
+          </do_if>
+          <do_elseif value="$Gates gt 0">
+            <set_value name="$Time" exact="60s + $Gates * 120s" />
+          </do_elseif>
+          <do_else>
+            <set_value name="$Time" exact="60s" />
+          </do_else>
+          <set_value name="$Time" exact="[$Time, 600s].min" />
+          <set_value name="global.$ArckTraining_Arrivals.{$Actor}" exact="player.age + $Time" />
+          <debug_text text="'[ArckTraining] ' + $Name + ' on the way from ' + @$From.knownname + ' to ' + $Station.knownname + ' (gates: ' + $Gates + '), arrival in ' + $Time + ' s'" filter="error" />
+          <return value="false" />
+        </do_if>
+        <do_if value="player.age lt global.$ArckTraining_Arrivals.{$Actor}">
+          <return value="false" />
+        </do_if>
+        <remove_value name="global.$ArckTraining_Arrivals.{$Actor}" />
+        <debug_text text="'[ArckTraining] ' + $Name + ' arrived: placed on board ' + $Station.knownname" filter="error" />
+        <return value="true" />
+      </actions>
+    </library>
+
+    <!-- Start / cancel requested by the Lua side (crew tab of the station). -->
+    <cue name="OnUIRequest" instantiate="true">
+      <conditions>
+        <event_ui_triggered screen="'ArckTraining'" />
+      </conditions>
+      <actions>
+        <run_actions ref="Setup" />
+        <set_value name="$Request" exact="event.param2" />
+        <set_value name="$Station" exact="event.param3" />
+        <debug_text text="'[ArckTraining] UI request ' + $Request + ' for ' + @$Station.knownname" filter="error" />
+        <do_if value="$Request == 'cancel'">
+          <run_actions ref="StopSession">
+            <param name="Station" value="$Station" />
+            <param name="Reason" value="'cancelled'" />
+          </run_actions>
+        </do_if>
+        <do_else>
+          <set_value name="$Cycles" exact="0" />
+          <do_for_each name="$C" in="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]" comment="48 cycles of 30 min = 24 h, the longest session">
+            <do_if value="$Request == 'start_' + $C">
+              <set_value name="$Cycles" exact="$C" />
+            </do_if>
+          </do_for_each>
+          <do_if value="$Cycles gt 0">
+            <run_actions ref="StartSession">
+              <param name="Station" value="$Station" />
+              <param name="Cycles" value="$Cycles" />
+            </run_actions>
+          </do_if>
+          <do_else>
+            <debug_text text="'[ArckTraining] Unknown UI request: ' + $Request" filter="error" />
+          </do_else>
+        </do_else>
+      </actions>
+    </cue>
+
+    <library name="StartSession" purpose="run_actions">
+      <params>
+        <param name="Station" />
+        <param name="Cycles" />
+      </params>
+      <actions>
+        <run_actions ref="IsEquipped" result="$IsEquipped">
+          <param name="Station" value="$Station" />
+        </run_actions>
+        <set_value name="$Teacher" exact="if $IsEquipped then $Station.assignedcontrolentity.{global.$ArckTraining_TeacherPost} else null" />
+        <set_value name="$Students" exact="if $IsEquipped then $Station.availablepeople.{global.$ArckTraining_StudentRole}.count else 0" />
+        <set_value name="$CostCredits" exact="(200 + 100 * $Students) * $Cycles" comment="per cycle: 200 Cr for the teacher, 100 Cr per student" />
+        <set_value name="$Cost" exact="$CostCredits * 1Cr" />
+        <do_if value="not $IsEquipped">
+          <debug_text text="'[ArckTraining] Start refused: station not equipped'" filter="error" />
+        </do_if>
+        <do_elseif value="global.$ArckTraining_Sessions.{$Station}?">
+          <debug_text text="'[ArckTraining] Start refused: a session is already running on ' + $Station.knownname" filter="error" />
+        </do_elseif>
+        <do_elseif value="not $Teacher or $Teacher.controllable != $Station or $Students lt 1">
+          <debug_text text="'[ArckTraining] Start refused on ' + $Station.knownname + ': teacher=' + @$Teacher.knownname + ' (on board: ' + (@$Teacher.controllable == $Station) + '), students on board=' + $Students" filter="error" />
+        </do_elseif>
+        <do_elseif value="player.money lt $Cost">
+          <debug_text text="'[ArckTraining] Start refused on ' + $Station.knownname + ': not enough money for ' + $CostCredits + ' Cr'" filter="error" />
+        </do_elseif>
+        <do_else>
+          <reward_player money="-$Cost" />
+          <set_value name="$Total" exact="$Cycles" comment="each cycle lasts global.$ArckTraining_CycleTime" />
+          <set_value name="global.$ArckTraining_Sessions.{$Station}" exact="table[$start = player.age, $end = player.age + $Total * global.$ArckTraining_CycleTime, $total = $Total, $done = 0, $next = player.age + global.$ArckTraining_CycleTime]" />
+          <debug_text text="'[ArckTraining] Session started on ' + $Station.knownname + ': ' + $Total + ' cycles of ' + global.$ArckTraining_CycleTime + ' s, teacher ' + $Teacher.knownname + ', ' + $Students + ' students, cost ' + $CostCredits + ' Cr'" filter="error" />
+          <show_notification text="['Training', 'Session started: ' + $Station.knownname]" />
+        </do_else>
+        <run_actions ref="SendState">
+          <param name="Station" value="$Station" />
+        </run_actions>
+      </actions>
+    </library>
+
+    <!-- Reason: 'finished', 'cancelled', 'prerequisite' (teacher or students missing), 'destroyed'. -->
+    <library name="StopSession" purpose="run_actions">
+      <params>
+        <param name="Station" />
+        <param name="Reason" />
+      </params>
+      <actions>
+        <do_if value="not global.$ArckTraining_Sessions.{$Station}?">
+          <debug_text text="'[ArckTraining] Stop (' + $Reason + '): no session'" filter="error" />
+          <return />
+        </do_if>
+        <set_value name="$Session" exact="global.$ArckTraining_Sessions.{$Station}" />
+        <remove_value name="global.$ArckTraining_Sessions.{$Station}" />
+        <debug_text text="'[ArckTraining] Session stopped (' + $Reason + ') on ' + @$Station.knownname + ' after ' + $Session.$done + '/' + $Session.$total + ' cycles'" filter="error" />
+        <do_if value="$Reason == 'finished'">
+          <show_notification text="['Training', 'Session finished: ' + $Station.knownname]" />
+        </do_if>
+        <do_elseif value="$Reason == 'cancelled'">
+          <show_notification text="['Training', 'Session cancelled: ' + $Station.knownname]" />
+        </do_elseif>
+        <do_elseif value="$Reason == 'prerequisite'">
+          <show_notification text="['Training', 'Session stopped (teacher or students missing): ' + $Station.knownname]" />
+        </do_elseif>
+        <do_if value="$Station.exists">
+          <run_actions ref="SendState">
+            <param name="Station" value="$Station" />
+          </run_actions>
+        </do_if>
+      </actions>
+    </library>
+
+    <!-- Runs the cycles that are due. -->
+    <cue name="Tick" instantiate="true" checkinterval="10s">
+      <conditions>
+        <check_value value="global.$ArckTraining_Sessions? and global.$ArckTraining_Sessions.keys.count gt 0" />
+      </conditions>
+      <actions>
+        <run_actions ref="Setup" />
+        <do_for_each name="$Station" in="global.$ArckTraining_Sessions.keys.list">
+          <set_value name="$Session" exact="global.$ArckTraining_Sessions.{$Station}" />
+          <do_if value="not $Station.exists">
+            <run_actions ref="StopSession">
+              <param name="Station" value="$Station" />
+              <param name="Reason" value="'destroyed'" />
+            </run_actions>
+          </do_if>
+          <do_elseif value="player.age ge $Session.$next">
+            <do_if value="global.$ArckTraining_Equipped.indexof.{$Station} == 0 or not $Station.assignedcontrolentity.{global.$ArckTraining_TeacherPost} or $Station.availablepeople.{global.$ArckTraining_StudentRole}.count lt 1">
+              <run_actions ref="StopSession">
+                <param name="Station" value="$Station" />
+                <param name="Reason" value="'prerequisite'" />
+              </run_actions>
+            </do_if>
+            <do_else>
+              <run_actions ref="Cycle">
+                <param name="Station" value="$Station" />
+              </run_actions>
+              <set_value name="$Session.$done" exact="1" operation="add" />
+              <set_value name="$Session.$next" exact="$Session.$next + global.$ArckTraining_CycleTime" />
+              <debug_text text="'[ArckTraining] Cycle ' + $Session.$done + '/' + $Session.$total + ' done on ' + $Station.knownname" filter="error" />
+              <do_if value="$Session.$done ge $Session.$total">
+                <run_actions ref="StopSession">
+                  <param name="Station" value="$Station" />
+                  <param name="Reason" value="'finished'" />
+                </run_actions>
+              </do_if>
+              <do_else>
+                <run_actions ref="SendState">
+                  <param name="Station" value="$Station" />
+                </run_actions>
+              </do_else>
+            </do_else>
+          </do_elseif>
+        </do_for_each>
+      </actions>
+    </cue>
+
+    <library name="Cycle" purpose="run_actions">
+      <params>
+        <param name="Station" />
+      </params>
+      <actions>
+        <set_value name="$Teacher" exact="$Station.assignedcontrolentity.{global.$ArckTraining_TeacherPost}" />
+        <set_value name="$SkillTypes" exact="[skilltype.piloting, skilltype.engineering, skilltype.boarding, skilltype.management]" />
+        <do_for_each name="$Student" in="$Station.availablepeople.{global.$ArckTraining_StudentRole}.list">
+          <set_value name="$Gains" exact="''" />
+          <set_value name="$Eligible" exact="[]" comment="skills lower than the teacher's" />
+          <do_for_each name="$Type" in="$SkillTypes">
+            <do_if value="$Station.people.{$Student}.skill.{$Type} lt $Teacher.skill.{$Type}">
+              <append_to_list name="$Eligible" exact="$Type" />
+            </do_if>
+          </do_for_each>
+          <do_if value="$Eligible.count gt 0" chance="50" comment="at most 1 skill point per cycle">
+            <set_value name="$Type" exact="$Eligible.random" comment="uniform among the eligible skills" />
+            <set_value name="$Before" exact="$Station.people.{$Student}.skill.{$Type}" />
+            <add_skill object="$Station" template="$Student" type="$Type" exact="1" />
+            <do_if value="$Station.people.{$Student}.skill.{$Type} gt $Before">
+              <set_value name="$Gains" exact="$Gains + ' ' + $Type + '+1'" />
+            </do_if>
+          </do_if>
+          <do_elseif value="$Eligible.count == 0">
+            <set_value name="$Gains" exact="' (no eligible skill)'" />
+          </do_elseif>
+          <set_value name="$Before" exact="$Station.people.{$Student}.skill.morale" />
+          <do_if value="$Before lt 15">
+            <add_skill object="$Station" template="$Student" type="skilltype.morale" exact="1" chance="50" />
+            <do_if value="$Station.people.{$Student}.skill.morale gt $Before">
+              <set_value name="$Gains" exact="$Gains + ' morale+1'" />
+            </do_if>
+          </do_if>
+          <debug_text text="'[ArckTraining]   student ' + $Station.people.{$Student}.name + ':' + (if $Gains == '' then ' no gain' else $Gains) + ' | piloting/engineering/boarding/management/morale=' + $Station.people.{$Student}.skill.piloting + '/' + $Station.people.{$Student}.skill.engineering + '/' + $Station.people.{$Student}.skill.boarding + '/' + $Station.people.{$Student}.skill.management + '/' + $Station.people.{$Student}.skill.morale" filter="error" />
+        </do_for_each>
+        <set_value name="$Before" exact="$Teacher.skill.morale" />
+        <do_if value="$Before lt 15">
+          <add_skill entity="$Teacher" type="skilltype.morale" exact="1" chance="50" />
+        </do_if>
+        <debug_text text="'[ArckTraining]   teacher ' + $Teacher.knownname + ': morale ' + $Before + ' -> ' + $Teacher.skill.morale + ' | piloting/engineering/boarding/management=' + $Teacher.skill.piloting + '/' + $Teacher.skill.engineering + '/' + $Teacher.skill.boarding + '/' + $Teacher.skill.management" filter="error" />
+      </actions>
+    </library>
+
+    <library name="SendState" purpose="run_actions">
+      <params>
+        <param name="Station" />
+      </params>
+      <actions>
+        <raise_lua_event name="'arckTrainingState'" param="$Station" />
+        <set_value name="$Teacher" exact="$Station.assignedcontrolentity.{global.$ArckTraining_TeacherPost}" />
+        <do_if value="$Teacher">
+          <set_value name="global.$ArckTraining_Teachers.{$Station}" exact="$Teacher" />
+          <raise_lua_event name="'arckTrainingTeacher'" param="$Teacher" />
+        </do_if>
+        <do_else>
+          <remove_value name="global.$ArckTraining_Teachers.{$Station}" />
+          <raise_lua_event name="'arckTrainingTeacher'" param="'none'" />
+        </do_else>
+        <do_if value="global.$ArckTraining_Sessions? and global.$ArckTraining_Sessions.{$Station}?">
+          <set_value name="$Session" exact="global.$ArckTraining_Sessions.{$Station}" />
+          <raise_lua_event name="'arckTrainingStateData'" param="'running;' + ($Session.$end)f + ';' + $Session.$done + ';' + $Session.$total" />
+        </do_if>
+        <do_else>
+          <raise_lua_event name="'arckTrainingStateData'" param="'idle'" />
+        </do_else>
+      </actions>
+    </library>
+  </cues>
+</mdscript>
