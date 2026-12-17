@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Text in parentheses is a comment in X4 text files: write \( and \) for visible parentheses. -->
+<!-- Arck Training: texts in English. Text in parentheses is a comment in X4 text files: write \( and \) for visible
+     parentheses. %s is replaced by a value (string.format in the Lua, .[...] in the MD). -->
 <language id="44">
   <page id="79314" title="Arck Training" descr="Texts of the Arck Training mod" voice="no">
     <t id="1">Student</t>
@@ -20,6 +21,20 @@
     <t id="49">The teacher is not on board yet.</t>
     <t id="50">Session</t>
     <t id="51">max</t>
+    <t id="52">A training session is in progress on this station.</t>
+    <t id="53">The training module accepts at most %s students.</t>
+    <t id="54">Time remaining</t>
+    <t id="55">Cycles</t>
+    <t id="56">Cancel session</t>
+    <t id="57">Cost</t>
+    <t id="58">A teacher is required.</t>
+    <t id="59">At least one student on board is required.</t>
+    <t id="60">Start session</t>
+    <t id="71">Training module blueprint unlocked</t>
+    <t id="72">Session started: %s</t>
+    <t id="73">Session finished: %s</t>
+    <t id="74">Session cancelled: %s</t>
+    <t id="75">Session stopped \(teacher or students missing\): %s</t>
     <t id="101">Training Module</t>
     <t id="102">Training</t>
     <t id="103">Station module where a teacher trains up to ten students in piloting, engineering, boarding and management. Training sessions are started from the crew tab of the station.</t>

@@ -5,9 +5,7 @@
 Mod pour **X4: Foundations** (Egosoft) : un module de station qui permet de
 **former le personnel** du joueur.
 
-> **Statut : prototype.** Le mod est en cours de développement ; son
-> équilibrage et son fonctionnement peuvent encore changer d'une version à
-> l'autre.
+**Version 1.0.**
 
 ## Fonctionnalités
 
@@ -47,17 +45,24 @@ Mod pour **X4: Foundations** (Egosoft) : un module de station qui permet de
 
 ## Installation
 
-1. Télécharger le dépôt (ou une archive de version).
-2. Copier le contenu du répertoire [`mod/`](mod/) dans le répertoire
-   `extensions\arck_training\` du jeu, de sorte que le fichier
-   `extensions\arck_training\content.xml` existe.
+1. Télécharger l'archive de version `arck_training_<version>.zip`.
+2. L'extraire dans le répertoire `extensions\` du jeu, de sorte que les
+   fichiers `extensions\arck_training\content.xml`, `ext_01.cat` et
+   `ext_01.dat` existent. Pour une mise à jour, supprimer d'abord l'ancien
+   répertoire `arck_training`.
 3. Lancer le jeu et vérifier que **Arck Training** est activé dans le menu
    *Extensions*.
 
+Version de développement : copier plutôt le contenu du répertoire
+[`mod/`](mod/) (fichiers libres) dans `extensions\arck_training\`.
+
 ## Langues
 
-- Anglais
-- Français
+Les 16 langues du jeu : anglais, français, allemand, espagnol, italien,
+portugais (Brésil), polonais, tchèque, russe, ukrainien, bulgare, turc,
+japonais, coréen, chinois (simplifié et traditionnel). Les traductions
+autres que l'anglais et le français n'ont pas été relues par des locuteurs
+natifs : les corrections sont les bienvenues (fichiers [`mod/t/`](mod/t/)).
 
 ## Structure du dépôt
 

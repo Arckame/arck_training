@@ -5,8 +5,7 @@
 A mod for **X4: Foundations** (Egosoft): a station module to **train the
 player's personnel**.
 
-> **Status: prototype.** The mod is still in development; its balance and
-> behaviour may change from one version to the next.
+**Version 1.0.**
 
 ## Features
 
@@ -44,17 +43,23 @@ player's personnel**.
 
 ## Installation
 
-1. Download the repository (or a release archive).
-2. Copy the contents of the [`mod/`](mod/) directory into the game's
-   `extensions\arck_training\` directory, so that the file
-   `extensions\arck_training\content.xml` exists.
+1. Download the release archive `arck_training_<version>.zip`.
+2. Extract it into the game's `extensions\` directory, so that the files
+   `extensions\arck_training\content.xml`, `ext_01.cat` and `ext_01.dat`
+   exist. When updating, delete the old `arck_training` directory first.
 3. Start the game and check that **Arck Training** is enabled in the
    *Extensions* menu.
 
+Development version: copy the contents of the [`mod/`](mod/) directory
+(loose files) into `extensions\arck_training\` instead.
+
 ## Languages
 
-- English
-- French
+The 16 languages of the game: English, French, German, Spanish, Italian,
+Portuguese (Brazil), Polish, Czech, Russian, Ukrainian, Bulgarian, Turkish,
+Japanese, Korean, Chinese (simplified and traditional). Translations other
+than English and French were not proofread by native speakers: corrections
+are welcome (files [`mod/t/`](mod/t/)).
 
 ## Repository layout
 

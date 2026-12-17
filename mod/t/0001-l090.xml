@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training: texts in Türkçe. Text in parentheses is a comment in X4 text files: write \( and \) for visible
+     parentheses. %s is replaced by a value (string.format in the Lua, .[...] in the MD). -->
+<language id="90">
+  <page id="79314" title="Arck Training" descr="Texts of the Arck Training mod" voice="no">
+    <t id="1">Öğrenci</t>
+    <t id="2">Öğrenci</t>
+    <t id="3">Öğrenciler</t>
+    <t id="4">Bir eğitim modülünün öğrencisi.</t>
+    <t id="21">Öğretmen</t>
+    <t id="22">Öğretmen</t>
+    <t id="24">Bir eğitim modülünün öğretmeni.</t>
+    <t id="41">Gösterilen beceri</t>
+    <t id="42">Öğretilen beceriler \(ortalama\)</t>
+    <t id="43">Öğretmenin seviyesine ulaşıldı: bu beceride daha fazla ilerleme yok.</t>
+    <t id="44">Maksimum morale ulaşıldı.</t>
+    <t id="45">Öğrenciler, öğretilen bir beceride öğretmeni geçemez.</t>
+    <t id="46">yolda</t>
+    <t id="47">ayrılıyor</t>
+    <t id="48">Bu kişi başka bir iş yerine gidiyor.</t>
+    <t id="49">Öğretmen henüz istasyonda değil.</t>
+    <t id="50">Oturum</t>
+    <t id="51">maks.</t>
+    <t id="52">Bu istasyonda bir eğitim oturumu sürüyor.</t>
+    <t id="53">Eğitim modülü en fazla %s öğrenci kabul eder.</t>
+    <t id="54">Kalan süre</t>
+    <t id="55">Döngüler</t>
+    <t id="56">Oturumu iptal et</t>
+    <t id="57">Maliyet</t>
+    <t id="58">Bir öğretmen gerekli.</t>
+    <t id="59">İstasyonda en az bir öğrenci gerekli.</t>
+    <t id="60">Oturumu başlat</t>
+    <t id="71">Eğitim modülü planının kilidi açıldı</t>
+    <t id="72">Oturum başladı: %s</t>
+    <t id="73">Oturum tamamlandı: %s</t>
+    <t id="74">Oturum iptal edildi: %s</t>
+    <t id="75">Oturum durduruldu \(öğretmen veya öğrenciler eksik\): %s</t>
+    <t id="101">Eğitim Modülü</t>
+    <t id="102">Eğitim</t>
+    <t id="103">Bir öğretmenin en fazla on öğrenciyi pilotluk, mühendislik, abordaj ve yönetim alanlarında eğittiği istasyon modülü. Eğitim oturumları istasyonun mürettebat sekmesinden başlatılır.</t>
+    <t id="111">Eğitim Modülü</t>
+    <t id="112">Eğitim modülünün kilidini açar: bir öğretmenin en fazla on çalışanınızı eğittiği bir istasyon modülü.</t>
+  </page>
+</language>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training: texts in Español. Text in parentheses is a comment in X4 text files: write \( and \) for visible
+     parentheses. %s is replaced by a value (string.format in the Lua, .[...] in the MD). -->
+<language id="34">
+  <page id="79314" title="Arck Training" descr="Texts of the Arck Training mod" voice="no">
+    <t id="1">Estudiante</t>
+    <t id="2">Estudiante</t>
+    <t id="3">Estudiantes</t>
+    <t id="4">Estudiante de un módulo de formación.</t>
+    <t id="21">Profesor</t>
+    <t id="22">Profesora</t>
+    <t id="24">Profesor de un módulo de formación.</t>
+    <t id="41">Habilidad mostrada</t>
+    <t id="42">Habilidades enseñadas \(media\)</t>
+    <t id="43">Nivel del profesor alcanzado: no hay más progreso en esta habilidad.</t>
+    <t id="44">Moral máxima alcanzada.</t>
+    <t id="45">Los estudiantes no pueden superar al profesor en una habilidad enseñada.</t>
+    <t id="46">en camino</t>
+    <t id="47">de salida</t>
+    <t id="48">Esta persona se marcha a otro puesto de trabajo.</t>
+    <t id="49">El profesor aún no está a bordo.</t>
+    <t id="50">Sesión</t>
+    <t id="51">máx.</t>
+    <t id="52">Hay una sesión de formación en curso en esta estación.</t>
+    <t id="53">El módulo de formación admite como máximo %s estudiantes.</t>
+    <t id="54">Tiempo restante</t>
+    <t id="55">Ciclos</t>
+    <t id="56">Cancelar la sesión</t>
+    <t id="57">Coste</t>
+    <t id="58">Se necesita un profesor.</t>
+    <t id="59">Se necesita al menos un estudiante a bordo.</t>
+    <t id="60">Comenzar la sesión</t>
+    <t id="71">Plano del módulo de formación desbloqueado</t>
+    <t id="72">Sesión comenzada: %s</t>
+    <t id="73">Sesión terminada: %s</t>
+    <t id="74">Sesión cancelada: %s</t>
+    <t id="75">Sesión interrumpida \(faltan el profesor o los estudiantes\): %s</t>
+    <t id="101">Módulo de formación</t>
+    <t id="102">Formación</t>
+    <t id="103">Módulo de estación donde un profesor forma hasta a diez estudiantes en pilotaje, ingeniería, abordaje y administración. Las sesiones de formación se inician desde la pestaña Tripulación de la estación.</t>
+    <t id="111">Módulo de formación</t>
+    <t id="112">Desbloquea el módulo de formación: un módulo de estación donde un profesor forma hasta a diez de tus empleados.</t>
+  </page>
+</language>

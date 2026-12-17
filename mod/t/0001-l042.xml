@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training: texts in Čeština. Text in parentheses is a comment in X4 text files: write \( and \) for visible
+     parentheses. %s is replaced by a value (string.format in the Lua, .[...] in the MD). -->
+<language id="42">
+  <page id="79314" title="Arck Training" descr="Texts of the Arck Training mod" voice="no">
+    <t id="1">Student</t>
+    <t id="2">Studentka</t>
+    <t id="3">Studenti</t>
+    <t id="4">Student výcvikového modulu.</t>
+    <t id="21">Učitel</t>
+    <t id="22">Učitelka</t>
+    <t id="24">Učitel výcvikového modulu.</t>
+    <t id="41">Zobrazená zkušenost</t>
+    <t id="42">Vyučované zkušenosti \(průměr\)</t>
+    <t id="43">Dosažena úroveň učitele: v této zkušenosti už žádný pokrok.</t>
+    <t id="44">Dosažena maximální morálka.</t>
+    <t id="45">Studenti nemohou ve vyučované zkušenosti překonat učitele.</t>
+    <t id="46">na cestě</t>
+    <t id="47">odchází</t>
+    <t id="48">Tato osoba odchází na jiné pracoviště.</t>
+    <t id="49">Učitel ještě není na palubě.</t>
+    <t id="50">Kurz</t>
+    <t id="51">max.</t>
+    <t id="52">Na této stanici probíhá výcvikový kurz.</t>
+    <t id="53">Výcvikový modul přijme nejvýše %s studentů.</t>
+    <t id="54">Zbývající čas</t>
+    <t id="55">Cykly</t>
+    <t id="56">Zrušit kurz</t>
+    <t id="57">Cena</t>
+    <t id="58">Je potřeba učitel.</t>
+    <t id="59">Na palubě musí být alespoň jeden student.</t>
+    <t id="60">Zahájit kurz</t>
+    <t id="71">Odemčen plán výcvikového modulu</t>
+    <t id="72">Kurz zahájen: %s</t>
+    <t id="73">Kurz dokončen: %s</t>
+    <t id="74">Kurz zrušen: %s</t>
+    <t id="75">Kurz přerušen \(chybí učitel nebo studenti\): %s</t>
+    <t id="101">Výcvikový modul</t>
+    <t id="102">Výcvik</t>
+    <t id="103">Modul stanice, ve kterém učitel cvičí až deset studentů v pilotáži, inženýrství, výsadku a správě. Výcvikové kurzy se zahajují na kartě Posádka stanice.</t>
+    <t id="111">Výcvikový modul</t>
+    <t id="112">Odemkne výcvikový modul: modul stanice, ve kterém učitel cvičí až deset vašich zaměstnanců.</t>
+  </page>
+</language>

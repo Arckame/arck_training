@@ -1,4 +1,4 @@
--- Arck Training, version 013: training sessions with the mod's own teacher post and student role.
+-- Arck Training: training sessions with the mod's own teacher post and student role.
 -- Receives from md/arck_training.xml:
 --   "arckTrainingEquipped"  (param = station) -> the station is equipped with the training module;
 --   "arckTrainingUnequipped" (param = station) -> the station lost its training module;
@@ -55,9 +55,9 @@ local STUDENT_COST = 100	-- Cr per student and per cycle
 local CYCLE_MINUTES = 30	-- game minutes per cycle, see md/arck_training.xml (global.$ArckTraining_CycleTime)
 local MAX_CYCLES = 48	-- 48 x 30 min = 24 h, longest session (StartSession only accepts start_1 .. start_48)
 
--- provisional texts (moved to the t/ files later)
-local TEXT_LOCKED = "A training session is in progress on this station."
-local TEXT_FULL = "The training module accepts at most " .. MAX_STUDENTS .. " students."
+local TEXT_PAGE = 79314	-- t/0001-l*.xml
+local TEXT_LOCKED = ReadText(TEXT_PAGE, 52)
+local TEXT_FULL = string.format(ReadText(TEXT_PAGE, 53), MAX_STUDENTS)
 
 local equipped = {}		-- tonumber(station id) -> true
 local sessions = {}		-- tonumber(station id) -> { station, endtime, done, total }, only while a session runs
@@ -195,7 +195,7 @@ local function studentOption(menu, actor, station)
 		mouseovertext = menu.hireReasonLookup and menu.hireReasonLookup(reason) or reason
 	end
 	return {
-		id = "role:" .. STUDENT_ROLE, text = ReadText(79314, 3), icon = "", displayremoveoption = false,
+		id = "role:" .. STUDENT_ROLE, text = ReadText(TEXT_PAGE, 3), icon = "", displayremoveoption = false,
 		active = reason == "", mouseovertext = mouseovertext,
 	}
 end
@@ -466,7 +466,7 @@ local function addSkillRows(rowgroup, catalog, values, teachervalues, isstudent)
 		local useful = (not isstudent) or canProgress(skill.id, value, teachervalues)
 		local mouseovertext = ReadText(1013, skill.descriptionid)
 		if not useful then
-			mouseovertext = mouseovertext .. "\n\n" .. ReadText(79314, (skill.id == "morale") and 44 or 43)
+			mouseovertext = mouseovertext .. "\n\n" .. ReadText(TEXT_PAGE, (skill.id == "morale") and 44 or 43)
 		end
 		local row = rowgroup:addRow(false, { bgColor = Color["row_background_unselectable"] })
 		row[2]:setColSpan(3):createText(ReadText(1013, skill.textid), {
@@ -474,7 +474,7 @@ local function addSkillRows(rowgroup, catalog, values, teachervalues, isstudent)
 			color = highlighted and Color["text_normal"] or Color["text_inactive"],
 			mouseOverText = mouseovertext,
 		})
-		row[5]:createText(useful and "" or ReadText(79314, 51),
+		row[5]:createText(useful and "" or ReadText(TEXT_PAGE, 51),
 			{ halign = "right", color = Color["text_inactive"], mouseOverText = mouseovertext })
 		row[6]:setColSpan(2):createText(Helper.displaySkill(value, highlighted), {
 			halign = "right",
@@ -504,7 +504,7 @@ local function addPersonRow(menu, rowgroup, rowdata, extendid, instance, person)
 		{ color = person.status and Color["text_inactive"] or nil, mouseOverText = person.statustip })
 	-- column 5: status (on their way) or "max" (no more progress in the displayed skill)
 	local maxed = (not person.status) and (person.useful == false)
-	row[5]:createText(person.status or (maxed and ReadText(79314, 51)) or "", {
+	row[5]:createText(person.status or (maxed and ReadText(TEXT_PAGE, 51)) or "", {
 		halign = "right",
 		color = Color["text_inactive"],
 		mouseOverText = person.statustip or (maxed and person.mouseovertext) or nil,
@@ -571,7 +571,7 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 	end
 
 	-- section "Training": sort and displayed skill
-	local rowgroup = addHeader(inputtable, "Training")
+	local rowgroup = addHeader(inputtable, ReadText(TEXT_PAGE, 102))
 	local row
 	if catalog then
 		-- sort (students) and displayed skill (teacher and students), as the game's "Full Crew List"
@@ -580,12 +580,12 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 		addSortButton(row, 4, 2, ReadText(1001, 2809), "name", station)	-- Name
 		addSortButton(row, 6, 2, ReadText(1001, 9124), "skill", station)	-- Skill
 
-		local options = { { id = "trained", text = ReadText(79314, 42), icon = "", displayremoveoption = false } }
+		local options = { { id = "trained", text = ReadText(TEXT_PAGE, 42), icon = "", displayremoveoption = false } }
 		for _, skill in ipairs(catalog) do
 			table.insert(options, { id = skill.id, text = ReadText(1013, skill.textid), icon = "", displayremoveoption = false })
 		end
 		row = rowgroup:addRow(true, {})
-		row[1]:setColSpan(3):createText(ReadText(79314, 41) .. ReadText(1001, 120))	-- Displayed skill:
+		row[1]:setColSpan(3):createText(ReadText(TEXT_PAGE, 41) .. ReadText(1001, 120))	-- Displayed skill:
 		row[4]:setColSpan(4):createDropDown(options, { startOption = crewSkill, height = Helper.standardTextHeight })
 			:setTextProperties({ halign = "center" })
 		row[4].handlers.onDropDownActivated = function () menu.noupdate = true end
@@ -608,18 +608,19 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 		end
 	end
 	do
-		rowgroup = addHeader(inputtable, ReadText(79314, (teacher and GetComponentData(teacher, "isfemale")) and 22 or 21))
+		local female = teacher and GetComponentData(teacher, "isfemale")
+		rowgroup = addHeader(inputtable, ReadText(TEXT_PAGE, female and 22 or 21))
 		if teacher then
 			local name, skilltable = GetComponentData(teacher, "name", "skills")
 			teachervalues = catalog and teacherSkills(catalog, skilltable)
 			local person = { name = name }
 			if not teacheronboard then
-				person.status = ReadText(79314, 46)
+				person.status = ReadText(TEXT_PAGE, 46)
 				person.statustip = ReadText(1026, 3247)	-- This person is still in transit.
 			end
 			if teachervalues then
 				person.value = displayedValue(catalog, teachervalues)
-				person.mouseovertext = ReadText(79314, 45)
+				person.mouseovertext = ReadText(TEXT_PAGE, 45)
 			end
 			local added = addPersonRow(menu, rowgroup, { "info_crewnpc", teacher, station }, "arck_teacher", instance, person)
 			if added and catalog then
@@ -631,7 +632,7 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 		end
 		for _, entity in ipairs(leaving) do
 			local name, skilltable = GetComponentData(entity, "name", "skills")
-			local person = { name = name, status = ReadText(79314, 47), statustip = ReadText(79314, 48) }
+			local person = { name = name, status = ReadText(TEXT_PAGE, 47), statustip = ReadText(TEXT_PAGE, 48) }
 			local values = catalog and teacherSkills(catalog, skilltable)
 			if values then
 				person.value = displayedValue(catalog, values)
@@ -672,21 +673,21 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 	-- students
 	local arriving = #students - onboard
 	local count = onboard .. " / " .. MAX_STUDENTS .. ((arriving > 0) and (" (+" .. arriving .. ")") or "")
-	rowgroup = addHeader(inputtable, ReadText(79314, 3) .. " " .. count)
+	rowgroup = addHeader(inputtable, ReadText(TEXT_PAGE, 3) .. " " .. count)
 	for _, student in ipairs(students) do
 		local extendid = "arck_student_" .. tostring(student.seed)
 		local person = { name = student.name }
 		if student.leaving then
-			person.status = ReadText(79314, 47)
-			person.statustip = ReadText(79314, 48)
+			person.status = ReadText(TEXT_PAGE, 47)
+			person.statustip = ReadText(TEXT_PAGE, 48)
 		elseif not student.arrived then
-			person.status = ReadText(79314, 46)
+			person.status = ReadText(TEXT_PAGE, 46)
 			person.statustip = ReadText(1026, 3247)	-- This person is still in transit.
 		end
 		if catalog then
 			person.value = student.value
 			person.useful = student.useful
-			person.mouseovertext = (not student.useful) and ReadText(79314, ((crewSkill == "morale") and 44) or 43) or nil
+			person.mouseovertext = (not student.useful) and ReadText(TEXT_PAGE, ((crewSkill == "morale") and 44) or 43) or nil
 		end
 		local added = addPersonRow(menu, rowgroup, { "info_crewperson", student.seed, station }, extendid, instance, person)
 		if added and catalog then
@@ -695,22 +696,22 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 	end
 
 	-- session
-	rowgroup = addHeader(inputtable, ReadText(79314, 50))
+	rowgroup = addHeader(inputtable, ReadText(TEXT_PAGE, 50))
 	local session = sessions[stationkey]
 	if session then
 		row = rowgroup:addRow(false, {})
-		row[1]:setColSpan(4):createText("Time remaining")
+		row[1]:setColSpan(4):createText(ReadText(TEXT_PAGE, 54))
 		row[5]:setColSpan(3):createText(function ()
 			local left = session.endtime - C.GetCurrentGameTime()
 			return ConvertTimeString((left > 0) and left or 0, "%h:%M:%S")
 		end, { halign = "right" })
 		row = rowgroup:addRow(false, {})
-		row[1]:setColSpan(4):createText("Cycles")
+		row[1]:setColSpan(4):createText(ReadText(TEXT_PAGE, 55))
 		row[5]:setColSpan(3):createText(session.done .. " / " .. session.total, { halign = "right" })
 
 		row = rowgroup:addRow(true, {})
 		row[1]:setColSpan(7):createButton({ height = Helper.standardTextHeight })
-			:setText("Cancel session", { halign = "center" })
+			:setText(ReadText(TEXT_PAGE, 56), { halign = "center" })
 		row[1].handlers.onClick = function ()
 			DebugError("[ArckTraining] UI: cancel session on " .. tostring(stationkey))
 			AddUITriggeredEvent("ArckTraining", "cancel", luastation)
@@ -720,12 +721,12 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 		local options = {}
 		for c = 1, MAX_CYCLES do
 			local minutes = c * CYCLE_MINUTES
-			local text = (minutes < 60) and (minutes .. " min")
-				or string.format("%d h %02d", math.floor(minutes / 60), minutes % 60)
+			local text = (minutes < 60) and (minutes .. " " .. ReadText(1001, 103))	-- min
+				or string.format("%d %s %02d", math.floor(minutes / 60), ReadText(1001, 102), minutes % 60)	-- h
 			table.insert(options, { id = tostring(c), text = text, icon = "", displayremoveoption = false })
 		end
 		row = rowgroup:addRow(true, {})
-		row[1]:setColSpan(4):createText("Duration")
+		row[1]:setColSpan(4):createText(ReadText(1001, 3813))
 		row[5]:setColSpan(3):createDropDown(options, { startOption = tostring(chosen), height = Helper.standardTextHeight })
 			:setTextProperties({ halign = "center" })
 		row[5].handlers.onDropDownActivated = function () menu.noupdate = true end
@@ -737,24 +738,24 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 
 		local cost = (TEACHER_COST + STUDENT_COST * onboard) * chosen
 		row = rowgroup:addRow(false, {})
-		row[1]:setColSpan(4):createText("Cost")
+		row[1]:setColSpan(4):createText(ReadText(TEXT_PAGE, 57))
 		local costtext = ConvertMoneyString(cost, false, true, nil, true) .. " " .. ReadText(1001, 101)
 		row[5]:setColSpan(3):createText(costtext, { halign = "right" })
 
 		local mouseovertext = ""
 		if not teacher then
-			mouseovertext = "A teacher is required."
+			mouseovertext = ReadText(TEXT_PAGE, 58)
 		elseif not teacheronboard then
-			mouseovertext = ReadText(79314, 49)
+			mouseovertext = ReadText(TEXT_PAGE, 49)
 		elseif onboard < 1 then
-			mouseovertext = "At least one student on board is required."
+			mouseovertext = ReadText(TEXT_PAGE, 59)
 		elseif GetPlayerMoney() < cost then
-			mouseovertext = "Not enough money."
+			mouseovertext = ReadText(1001, 8014)
 		end
 		row = rowgroup:addRow(true, {})
 		row[1]:setColSpan(7)
 			:createButton({ height = Helper.standardTextHeight, active = mouseovertext == "", mouseOverText = mouseovertext })
-			:setText("Start session", { halign = "center" })
+			:setText(ReadText(TEXT_PAGE, 60), { halign = "center" })
 		row[1].handlers.onClick = function ()
 			DebugError("[ArckTraining] UI: start session of " .. chosen .. " cycles on " .. tostring(stationkey))
 			AddUITriggeredEvent("ArckTraining", "start_" .. chosen, luastation)
@@ -987,7 +988,7 @@ local function hookCrewTransfer(menu)
 		pcall(function ()
 			ReadText = function (page, id, ...)
 				if (page == 20208) and (id == 20503) then	-- Group Trainees
-					return readtext(79314, 3)
+					return readtext(TEXT_PAGE, 3)
 				end
 				return readtext(page, id, ...)
 			end

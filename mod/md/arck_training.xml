@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Arck Training, version 013: training sessions with the mod's own teacher post and student role.
+<!-- Arck Training: training sessions with the mod's own teacher post and student role.
      - Module and research (libraries/wares.xml): the research research_arck_training_module is made known to the
        research menu on every game load; once done, the blueprint of module_arck_training_01 (macro
        arck_training_module_macro) is given (OnGameLoaded, OnResearchUnlocked).
@@ -106,7 +106,7 @@
       <actions>
         <add_blueprints wares="ware.module_arck_training_01" />
         <debug_text text="'[ArckTraining] Research done: module blueprint given'" filter="error" />
-        <show_notification text="['Training', 'Training module blueprint unlocked']" />
+        <show_notification text="[{79314,102}, {79314,71}]" />
       </actions>
     </cue>
 
@@ -320,7 +320,7 @@
           <set_value name="$Total" exact="$Cycles" comment="each cycle lasts global.$ArckTraining_CycleTime" />
           <set_value name="global.$ArckTraining_Sessions.{$Station}" exact="table[$start = player.age, $end = player.age + $Total * global.$ArckTraining_CycleTime, $total = $Total, $done = 0, $next = player.age + global.$ArckTraining_CycleTime]" />
           <debug_text text="'[ArckTraining] Session started on ' + $Station.knownname + ': ' + $Total + ' cycles of ' + global.$ArckTraining_CycleTime + ' s, teacher ' + $Teacher.knownname + ', ' + $Students + ' students, cost ' + $CostCredits + ' Cr'" filter="error" />
-          <show_notification text="['Training', 'Session started: ' + $Station.knownname]" />
+          <show_notification text="[{79314,102}, {79314,72}.[$Station.knownname]]" />
         </do_else>
         <run_actions ref="SendState">
           <param name="Station" value="$Station" />
@@ -343,13 +343,13 @@
         <remove_value name="global.$ArckTraining_Sessions.{$Station}" />
         <debug_text text="'[ArckTraining] Session stopped (' + $Reason + ') on ' + @$Station.knownname + ' after ' + $Session.$done + '/' + $Session.$total + ' cycles'" filter="error" />
         <do_if value="$Reason == 'finished'">
-          <show_notification text="['Training', 'Session finished: ' + $Station.knownname]" />
+          <show_notification text="[{79314,102}, {79314,73}.[$Station.knownname]]" />
         </do_if>
         <do_elseif value="$Reason == 'cancelled'">
-          <show_notification text="['Training', 'Session cancelled: ' + $Station.knownname]" />
+          <show_notification text="[{79314,102}, {79314,74}.[$Station.knownname]]" />
         </do_elseif>
         <do_elseif value="$Reason == 'prerequisite'">
-          <show_notification text="['Training', 'Session stopped (teacher or students missing): ' + $Station.knownname]" />
+          <show_notification text="[{79314,102}, {79314,75}.[$Station.knownname]]" />
         </do_elseif>
         <do_if value="$Station.exists">
           <run_actions ref="SendState">

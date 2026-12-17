@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Le texte entre parenthèses est un commentaire dans les fichiers de textes d'X4 : écrire \( et \) pour des
-     parenthèses visibles. -->
+<!-- Arck Training: texts in Français. Text in parentheses is a comment in X4 text files: write \( and \) for visible
+     parentheses. %s is replaced by a value (string.format in the Lua, .[...] in the MD). -->
 <language id="33">
-  <page id="79314" title="Arck Training" descr="Textes du mod Arck Training" voice="no">
+  <page id="79314" title="Arck Training" descr="Texts of the Arck Training mod" voice="no">
     <t id="1">Étudiant</t>
     <t id="2">Étudiante</t>
     <t id="3">Étudiants</t>
@@ -21,6 +21,20 @@
     <t id="49">Le professeur n'est pas encore à bord.</t>
     <t id="50">Session</t>
     <t id="51">max</t>
+    <t id="52">Une session de formation est en cours sur cette station.</t>
+    <t id="53">Le module de formation accepte au plus %s étudiants.</t>
+    <t id="54">Temps restant</t>
+    <t id="55">Cycles</t>
+    <t id="56">Annuler la session</t>
+    <t id="57">Coût</t>
+    <t id="58">Un professeur est nécessaire.</t>
+    <t id="59">Au moins un étudiant à bord est nécessaire.</t>
+    <t id="60">Lancer la session</t>
+    <t id="71">Plan du module de formation débloqué</t>
+    <t id="72">Session lancée : %s</t>
+    <t id="73">Session terminée : %s</t>
+    <t id="74">Session annulée : %s</t>
+    <t id="75">Session interrompue \(professeur ou étudiants absents\) : %s</t>
     <t id="101">Module de formation</t>
     <t id="102">Formation</t>
     <t id="103">Module de station où un professeur forme jusqu'à dix étudiants au pilotage, à l'ingénierie, à l'abordage et à la gestion. Les sessions se lancent depuis l'onglet Équipage de la station.</t>

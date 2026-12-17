@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training: texts in 한국어. Text in parentheses is a comment in X4 text files: write \( and \) for visible
+     parentheses. %s is replaced by a value (string.format in the Lua, .[...] in the MD). -->
+<language id="82">
+  <page id="79314" title="Arck Training" descr="Texts of the Arck Training mod" voice="no">
+    <t id="1">학생</t>
+    <t id="2">학생</t>
+    <t id="3">학생</t>
+    <t id="4">훈련 모듈의 학생.</t>
+    <t id="21">교관</t>
+    <t id="22">교관</t>
+    <t id="24">훈련 모듈의 교관.</t>
+    <t id="41">표시 기술</t>
+    <t id="42">교육 기술 \(평균\)</t>
+    <t id="43">교관 수준 도달: 이 기술은 더 이상 향상되지 않습니다.</t>
+    <t id="44">사기 최대치 도달.</t>
+    <t id="45">학생은 교육 기술에서 교관을 넘어설 수 없습니다.</t>
+    <t id="46">이동 중</t>
+    <t id="47">떠나는 중</t>
+    <t id="48">이 사람은 다른 근무지로 떠나는 중입니다.</t>
+    <t id="49">교관이 아직 탑승하지 않았습니다.</t>
+    <t id="50">세션</t>
+    <t id="51">최대</t>
+    <t id="52">이 스테이션에서 훈련 세션이 진행 중입니다.</t>
+    <t id="53">훈련 모듈은 최대 %s명의 학생을 받을 수 있습니다.</t>
+    <t id="54">남은 시간</t>
+    <t id="55">주기</t>
+    <t id="56">세션 취소</t>
+    <t id="57">비용</t>
+    <t id="58">교관이 필요합니다.</t>
+    <t id="59">탑승한 학생이 최소 한 명 필요합니다.</t>
+    <t id="60">세션 시작</t>
+    <t id="71">훈련 모듈 청사진 잠금 해제</t>
+    <t id="72">세션 시작: %s</t>
+    <t id="73">세션 완료: %s</t>
+    <t id="74">세션 취소: %s</t>
+    <t id="75">세션 중단 \(교관 또는 학생 없음\): %s</t>
+    <t id="101">훈련 모듈</t>
+    <t id="102">훈련</t>
+    <t id="103">교관이 최대 10명의 학생에게 조종술, 공학, 나포, 관리를 훈련시키는 스테이션 모듈입니다. 훈련 세션은 스테이션의 승무원 탭에서 시작합니다.</t>
+    <t id="111">훈련 모듈</t>
+    <t id="112">훈련 모듈 잠금 해제: 교관이 최대 10명의 직원을 훈련시키는 스테이션 모듈입니다.</t>
+  </page>
+</language>
