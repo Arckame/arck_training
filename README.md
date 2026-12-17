@@ -1,87 +1,92 @@
 # Arck Training
 
-Mod pour **X4: Foundations** (Egosoft) : un module de station qui permet de
-**former le personnel** du joueur.
+*[Version française](README.fr.md)*
 
-> **Statut : prototype.** Le mod est en cours de développement ; son
-> équilibrage et son fonctionnement peuvent encore changer d'une version à
-> l'autre.
+A mod for **X4: Foundations** (Egosoft): a station module to **train the
+player's personnel**.
 
-## Fonctionnalités
+> **Status: prototype.** The mod is still in development; its balance and
+> behaviour may change from one version to the next.
 
-- **Recherche au QG** : « Module de formation » (10 minutes, environ
-  250 000 crédits de ressources courantes : électronique avancée,
-  micropuces, réseaux de scanners, fournitures médicales, rations
-  alimentaires, pièces de coque). Elle débloque le plan de construction du
-  module.
-- **Module de formation** : module de connexion à construire sur les
-  stations du joueur, dérivé de la structure de connexion argon du jeu,
-  avec des baies vitrées sur ses panneaux inclinés.
-- **Personnel** : chaque module accueille **1 professeur** et jusqu'à
-  **10 étudiants**, affectés avec les outils habituels du jeu (transfert
-  d'équipage, « Travailler ailleurs »).
-- **Sessions de cours**, depuis l'onglet **Équipage** de la station (carte,
-  panneau d'information) :
-  - durée au choix, de **30 minutes à 24 heures** (par pas de 30 minutes) ;
-  - coût payé au lancement : par cycle de 30 minutes, **100 crédits par
-    étudiant** et **200 crédits pour le professeur** ;
-  - professeur et étudiants restent **verrouillés** pendant la session,
-    qui peut être interrompue à tout moment (les progrès déjà acquis sont
-    conservés) ;
-  - une notification signale la fin de la session.
-- **Progression**, à chaque cycle de 30 minutes :
-  - chaque étudiant a 50 % de chances de gagner 1 point (1/3 d'étoile) dans
-    l'une des compétences où il est **inférieur au professeur** (pilotage,
-    ingénierie, abordage, gestion) : un étudiant ne dépasse jamais son
-    professeur ;
-  - le moral des étudiants et du professeur a 50 % de chances de
-    progresser d'un point.
+## Features
 
-## Prérequis
+- **HQ research**: "Training Module" (10 minutes, about 250,000 credits of
+  common resources: advanced electronics, microchips, scanning arrays,
+  medical supplies, food rations, hull parts). It unlocks the module's
+  construction blueprint.
+- **Training module**: a connection module to build on the player's
+  stations, derived from the game's Argon connection structure, with large
+  windows on its slanted panels.
+- **Personnel**: each module hosts **1 teacher** and up to **10 students**,
+  assigned with the game's usual tools (crew transfer, "Work somewhere else
+  for me").
+- **Training sessions**, started from the station's **Crew** tab (map,
+  information panel):
+  - duration of your choice, from **30 minutes to 24 hours** (in 30-minute
+    steps);
+  - cost paid upfront: per 30-minute cycle, **100 credits per student** and
+    **200 credits for the teacher**;
+  - the teacher and students are **locked** in place during the session,
+    which can be cancelled at any time (progress already made is kept);
+  - a notification announces the end of the session.
+- **Progression**, every 30-minute cycle:
+  - each student has a 50% chance to gain 1 point (1/3 of a star) in one of
+    the skills where they are **below the teacher** (piloting, engineering,
+    boarding, management): a student never surpasses their teacher;
+  - the morale of the students and the teacher has a 50% chance to rise by
+    one point.
 
-- X4: Foundations **9.00** ou plus récent.
-- Un **QG** (pour la recherche).
-- Aucun DLC ni autre mod requis.
+## Requirements
+
+- X4: Foundations **9.00** or later.
+- A **Headquarters** (for the research).
+- No DLC or other mod required.
 
 ## Installation
 
-1. Télécharger le dépôt (ou une archive de version).
-2. Copier le contenu du répertoire [`mod/`](mod/) dans le répertoire
-   `extensions\arck_training\` du jeu, de sorte que le fichier
-   `extensions\arck_training\content.xml` existe.
-3. Lancer le jeu et vérifier que **Arck Training** est activé dans le menu
-   *Extensions*.
+1. Download the repository (or a release archive).
+2. Copy the contents of the [`mod/`](mod/) directory into the game's
+   `extensions\arck_training\` directory, so that the file
+   `extensions\arck_training\content.xml` exists.
+3. Start the game and check that **Arck Training** is enabled in the
+   *Extensions* menu.
 
-## Langues
+## Languages
 
-- Anglais
-- Français
+- English
+- French
 
-## Structure du dépôt
+## Repository layout
 
-| Chemin | Contenu |
-|--------|---------|
-| [`mod/`](mod/) | Le mod lui-même (contenu de l'extension) : `content.xml`, scripts Mission Director (`md/`), données (`libraries/`), interface Lua (`ui/`), textes (`t/`), modèle 3D et icône (`assets/`, `index/`). |
-| [`tools/`](tools/) | Scripts Python de génération : maillage du module (`generate_module_mesh.py`, avec `xmf.py` pour lire et écrire les `.xmf` du jeu) et icône (`generate_module_icon.py`). Les fichiers produits sont versionnés dans `mod/` ; ne pas les éditer à la main. |
-| [`docs/plans/`](docs/plans/) | Plans de conception et d'implémentation. |
+| Path | Contents |
+|------|----------|
+| [`mod/`](mod/) | The mod itself (extension contents): `content.xml`, Mission Director scripts (`md/`), data (`libraries/`), Lua UI (`ui/`), texts (`t/`), 3D model and icon (`assets/`, `index/`). |
+| [`tools/`](tools/) | Python generation scripts: the module mesh (`generate_module_mesh.py`, with `xmf.py` to read and write the game's `.xmf` files) and its icon (`generate_module_icon.py`). Their output is committed in `mod/`; do not edit it by hand. |
+| [`docs/plans/`](docs/plans/) | Design and implementation plans (in French). |
 
-## Développement
+## Development
 
-Outils utilisés pendant le développement :
+Tools used during development:
 
-- `luacheck mod/ui` : analyse statique du Lua (configuration dans
-  [`.luacheckrc`](.luacheckrc)) ;
-- `xmllint` : vérification des fichiers XML ;
-- `python3` avec `lxml`, `numpy` et `Pillow` : scripts de [`tools/`](tools/).
+- `luacheck mod/ui`: static analysis of the Lua code (configuration in
+  [`.luacheckrc`](.luacheckrc));
+- `xmllint`: XML file checks;
+- `python3` with `lxml`, `numpy` and `Pillow`: scripts in [`tools/`](tools/).
 
-Les scripts de `tools/` lisent les fichiers du jeu décompressés (catalogues
-`.cat`/`.dat` extraits, par exemple avec l'*X Catalog Tool* d'Egosoft). Leur
-emplacement est défini par la constante `GAME` en tête de chaque script, à
-adapter à votre installation.
+The scripts in `tools/` read the game's unpacked files (`.cat`/`.dat`
+catalogs extracted, for instance with Egosoft's *X Catalog Tool*). Their
+location is set by the `GAME` constant at the top of each script; adapt it
+to your setup.
 
-## Auteur
+## License
+
+[BSD 2-Clause](LICENSE), for the mod's own work (scripts, Lua code, texts,
+tools). The module's mesh and icon are generated from X4: Foundations game
+files, which remain the property of Egosoft.
+
+## Author
 
 Arckame.
 
-*X4: Foundations* est une marque d'Egosoft. Ce mod n'est ni affilié à
-Egosoft, ni approuvé par Egosoft.
+*X4: Foundations* is a trademark of Egosoft. This mod is neither affiliated
+with nor endorsed by Egosoft.
