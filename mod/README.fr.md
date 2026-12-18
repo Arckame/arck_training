@@ -21,6 +21,17 @@ pilotes, ingénieurs, soldats et gestionnaires.
   son professeur, vos meilleurs éléments sont donc précieux.
 - **Disponible dans les 16 langues du jeu.** Aucun DLC ni autre mod requis.
 
+## Pourquoi ce mod ?
+
+Ce mod permet de former rapidement son personnel, sans retirer son intérêt à
+la formation par la terraformation : celle-ci permet de former en masse, et
+sans avoir déjà un membre du personnel qualifié.
+
+Il existe d'autres approches pour former rapidement du personnel, comme les
+mods qui permettent d'acheter des séminaires de formation auprès des
+marchands en station. Arck Training n'est qu'une autre approche, que je
+trouve fidèle à la façon dont fonctionne l'univers de X4.
+
 ---
 
 # Guide de l'utilisateur

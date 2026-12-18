@@ -21,6 +21,17 @@ managers.
   your best people matter.
 - **Available in the 16 languages of the game.** No DLC or other mod required.
 
+## Why this mod?
+
+This mod lets you train your personnel quickly, without taking away the value
+of training through terraforming, which trains people in large numbers and
+does not require an already qualified member of staff.
+
+There are other ways to train personnel quickly, such as mods that let you
+buy training seminars from traders on stations. Arck Training is simply
+another approach, one that I find in keeping with the way the X4 universe
+works.
+
 ---
 
 # User guide
