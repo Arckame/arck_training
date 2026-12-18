@@ -5,7 +5,7 @@
 A mod for **X4: Foundations** (Egosoft): a station module to **train the
 player's personnel**.
 
-**Version 1.0.**
+**Version 1.0.** Player's guide: [`mod/README.md`](mod/README.md).
 
 ## Features
 
@@ -13,12 +13,12 @@ player's personnel**.
   common resources: advanced electronics, microchips, scanning arrays,
   medical supplies, food rations, hull parts). It unlocks the module's
   construction blueprint.
-- **Training module**: a connection module to build on the player's
-  stations, derived from the game's Argon connection structure, with large
-  windows on its slanted panels.
-- **Personnel**: each module hosts **1 teacher** and up to **10 students**,
-  assigned with the game's usual tools (crew transfer, "Work somewhere else
-  for me").
+- **Training module**: a welfare module to build on the player's stations,
+  **one per station at most**. Its model is derived from the game's Argon
+  connection structure, with large windows on its slanted panels.
+- **Personnel**: each equipped station hosts **1 teacher** and up to **10
+  students**, assigned with the game's usual tools (crew transfer, "Work
+  somewhere else for me").
 - **Training sessions**, started from the station's **Crew** tab (map,
   information panel):
   - duration of your choice, from **30 minutes to 24 hours** (in 30-minute

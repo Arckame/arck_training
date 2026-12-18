@@ -38,6 +38,7 @@
     <t id="101">Eğitim Modülü</t>
     <t id="102">Eğitim</t>
     <t id="103">Bir öğretmenin en fazla on öğrenciyi pilotluk, mühendislik, abordaj ve yönetim alanlarında eğittiği istasyon modülü. Eğitim oturumları istasyonun mürettebat sekmesinden başlatılır.</t>
+    <t id="104">Her istasyonda yalnızca bir eğitim modülü olabilir.</t>
     <t id="111">Eğitim Modülü</t>
     <t id="112">Eğitim modülünün kilidini açar: bir öğretmenin en fazla on çalışanınızı eğittiği bir istasyon modülü.</t>
   </page>

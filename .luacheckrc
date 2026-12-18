@@ -7,11 +7,12 @@ max_line_length = 120
 -- Game globals the mod only reads. Add a name here when a new one is used, after checking it in the game's ui/ files.
 read_globals = {
 	"AddUITriggeredEvent", "Color", "ConvertIDTo64Bit", "ConvertMoneyString", "ConvertStringTo64Bit",
-	"ConvertStringToLuaID", "ConvertTimeString", "DebugError", "GetComponentData", "GetPlayerMoney", "Helper", "Menus",
+	"ConvertStringToLuaID", "ConvertTimeString", "DebugError", "GetComponentData", "GetPlayerMoney", "Menus",
 	"RegisterEvent",
-	-- table.sort is temporarily wrapped while a game function runs (see the header of mod/ui/arck_training.lua)
+	-- Helper.getLimitedWareAmount and table.sort are temporarily wrapped while a game function runs (see the header of mod/ui/arck_training.lua)
+	Helper = { other_fields = true, fields = { getLimitedWareAmount = { read_only = false } } },
 	table = { fields = { sort = { read_only = false } } },
 }
 
 -- Game globals the mod temporarily replaces (wrapped, then restored) while a game function runs.
-globals = { "GetNPCs", "ReadText" }
+globals = { "GetNPCs", "GetWareData", "ReadText" }

@@ -38,6 +38,7 @@
     <t id="101">Ausbildungsmodul</t>
     <t id="102">Ausbildung</t>
     <t id="103">Stationsmodul, in dem ein Lehrer bis zu zehn Schüler in den Fähigkeiten Pilot, Ingenieurswesen, Entern und Management ausbildet. Ausbildungssitzungen werden im Crew-Reiter der Station gestartet.</t>
+    <t id="104">Nur ein Ausbildungsmodul pro Station.</t>
     <t id="111">Ausbildungsmodul</t>
     <t id="112">Schaltet das Ausbildungsmodul frei: ein Stationsmodul, in dem ein Lehrer bis zu zehn Ihrer Angestellten ausbildet.</t>
   </page>

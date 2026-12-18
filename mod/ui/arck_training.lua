@@ -36,6 +36,7 @@
 --    there.
 -- 5. Crew transfer ship <-> equipped station: students listed and moved by the mod (see section 5 below); back to
 --    the ship as service crew, marine or unassigned.
+-- 6. Station planner (StationConfigurationMenu): at most MAX_MODULES training module per station (see section 6 below).
 -- RESTRICTED CALLS: some game functions (e.g. OnlineGetUserItems, called by menu.setupCrewInfoSubmenuRows for a ship's
 -- pilot inventory) refuse to run when a non-verified file, such as this one, is on the call stack ("Restricted function
 -- ... called from non-verified source ... Aborting call!"). A hook that has nothing to change therefore calls
@@ -54,6 +55,10 @@ local TEACHER_COST = 200	-- Cr per cycle, see md/arck_training.xml (StartSession
 local STUDENT_COST = 100	-- Cr per student and per cycle
 local CYCLE_MINUTES = 30	-- game minutes per cycle, see md/arck_training.xml (global.$ArckTraining_CycleTime)
 local MAX_CYCLES = 48	-- 48 x 30 min = 24 h, longest session (StartSession only accepts start_1 .. start_48)
+
+local MODULE_WARE = "module_arck_training_01"	-- see libraries/wares.xml
+local MODULE_MACRO = "arck_training_module_macro"
+local MAX_MODULES = 1	-- training modules per station
 
 local TEXT_PAGE = 79314	-- t/0001-l*.xml
 local TEXT_LOCKED = ReadText(TEXT_PAGE, 52)
@@ -449,11 +454,12 @@ local function displayedValue(catalog, values)
 end
 
 -- Can a student still progress in this skill? (below the teacher; morale: below 15, see md/arck_training.xml)
+-- Without a teacher (teachervalues = nil), no level is reached yet: nothing is shown as "max".
 local function canProgress(skillid, value, teachervalues)
 	if skillid == "morale" then
 		return value < 15
 	end
-	return teachervalues ~= nil and value < (teachervalues[skillid] or 0)
+	return teachervalues == nil or value < (teachervalues[skillid] or 0)
 end
 
 -- Skill rows under an extended person row, as the game's crew rows: the displayed skill(s) in bold with bright stars,
@@ -1101,6 +1107,62 @@ local function installInteractHook(context)
 	end
 end
 
+-- ---------------------------------------------------------------------------------------------------------------
+-- 6. Station planner: at most MAX_MODULES training module per station
+-- The game's limited modules (ware tag "limited") are limited for the whole player empire, not per station: the tag is
+-- not used. Instead:
+-- - menu.refreshPlan (after any change of the plan: module added or copied, plan loaded...): modules beyond the limit
+--   add a critical error, shown by the game, which then refuses to confirm the plan (menu.confirmModuleChangesActive);
+-- - menu.displayModules (list of modules): while it runs, the module is reported as limited, so that the game shows the
+--   amount left and greys the module out, with its own tooltip. Only for the tab of the module: the venture tab calls
+--   restricted functions.
+
+local function hookStationPlanner(menu)
+	local originalrefresh = menu.refreshPlan
+	menu.refreshPlan = function (...)
+		originalrefresh(...)
+		-- loadout editing: the game keeps the previous plan and errors
+		if menu.loadoutMode then
+			return
+		end
+		local count = 0
+		for _, entry in ipairs(menu.constructionplan) do
+			if entry.macro == MODULE_MACRO then
+				count = count + 1
+			end
+		end
+		menu.usedLimitedModules[MODULE_MACRO] = count
+		if count > MAX_MODULES then
+			table.insert(menu.criticalerrors, ReadText(TEXT_PAGE, 104))
+		end
+	end
+
+	local originaldisplay = menu.displayModules
+	menu.displayModules = function (...)
+		if menu.loadoutMode or (menu.modulesMode ~= "moduletypes_welfare") then
+			-- tail call: see RESTRICTED CALLS at the top of the file
+			return originaldisplay(...)
+		end
+		local getwaredata, getlimitedamount = GetWareData, Helper.getLimitedWareAmount
+		pcall(function ()
+			GetWareData = function (ware, property, ...)
+				if (ware == MODULE_WARE) and (property == "islimited") then
+					return true
+				end
+				return getwaredata(ware, property, ...)
+			end
+			Helper.getLimitedWareAmount = function (ware)
+				return (ware == MODULE_WARE) and MAX_MODULES or getlimitedamount(ware)
+			end
+		end)
+		local ok, err = pcall(originaldisplay, ...)
+		GetWareData = getwaredata
+		Helper.getLimitedWareAmount = getlimitedamount
+		if not ok then
+			error(err, 0)
+		end
+	end
+end
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- Events from the MD
@@ -1184,6 +1246,14 @@ local function init()
 		DebugError("[ArckTraining] Lua loaded, MapMenu not found: no hook")
 	end
 	installInteractHook("Lua loaded")
+
+	local planner = findMenu("StationConfigurationMenu")
+	if planner and type(planner.refreshPlan) == "function" and type(planner.displayModules) == "function" then
+		hookStationPlanner(planner)
+		DebugError("[ArckTraining] Lua loaded, StationConfigurationMenu hooks installed")
+	else
+		DebugError("[ArckTraining] Lua loaded, StationConfigurationMenu functions not found: modules per station not limited")
+	end
 end
 
 init()

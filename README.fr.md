@@ -5,21 +5,22 @@
 Mod pour **X4: Foundations** (Egosoft) : un module de station qui permet de
 **former le personnel** du joueur.
 
-**Version 1.0.**
+**Version 1.0.** Guide du joueur : [`mod/README.fr.md`](mod/README.fr.md).
 
 ## Fonctionnalités
 
-- **Recherche au QG** : « Module de formation » (10 minutes, environ
-  250 000 crédits de ressources courantes : électronique avancée,
-  micropuces, réseaux de scanners, fournitures médicales, rations
-  alimentaires, pièces de coque). Elle débloque le plan de construction du
+- **Recherche au QG** : « Module de formation » (10 minutes, environ 250 000
+  crédits de ressources courantes : composants électroniques avancés,
+  circuits intégrés, ensembles de scanners, trousses de médicaments, rations
+  de nourriture, pièces de coque). Elle débloque le plan de construction du
   module.
-- **Module de formation** : module de connexion à construire sur les
-  stations du joueur, dérivé de la structure de connexion argon du jeu,
-  avec des baies vitrées sur ses panneaux inclinés.
-- **Personnel** : chaque module accueille **1 professeur** et jusqu'à
-  **10 étudiants**, affectés avec les outils habituels du jeu (transfert
-  d'équipage, « Travailler ailleurs »).
+- **Module de formation** : module de bien-être à construire sur les
+  stations du joueur, **un seul au maximum par station**. Son modèle est
+  dérivé de la structure de connexion argon du jeu, avec des baies vitrées
+  sur ses panneaux inclinés.
+- **Personnel** : chaque station équipée accueille **1 professeur** et
+  jusqu'à **10 étudiants**, affectés avec les outils habituels du jeu
+  (transfert d'équipage, « Travaillez ailleurs pour moi »).
 - **Sessions de cours**, depuis l'onglet **Équipage** de la station (carte,
   panneau d'information) :
   - durée au choix, de **30 minutes à 24 heures** (par pas de 30 minutes) ;

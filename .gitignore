@@ -29,3 +29,6 @@ game-save/
 
 # Cache Python des scripts de tools/
 __pycache__/
+
+# Captures et bannières pour les pages Nexus Mods et Steam (non versionnées)
+screenshots/

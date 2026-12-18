@@ -38,6 +38,7 @@
     <t id="101">Training Module</t>
     <t id="102">Training</t>
     <t id="103">Station module where a teacher trains up to ten students in piloting, engineering, boarding and management. Training sessions are started from the crew tab of the station.</t>
+    <t id="104">Only one training module per station.</t>
     <t id="111">Training Module</t>
     <t id="112">Unlocks the training module: a station module where a teacher trains up to ten of your employees.</t>
   </page>

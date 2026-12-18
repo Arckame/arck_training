@@ -38,6 +38,7 @@
     <t id="101">Módulo de formación</t>
     <t id="102">Formación</t>
     <t id="103">Módulo de estación donde un profesor forma hasta a diez estudiantes en pilotaje, ingeniería, abordaje y administración. Las sesiones de formación se inician desde la pestaña Tripulación de la estación.</t>
+    <t id="104">Solo se permite un módulo de formación por estación.</t>
     <t id="111">Módulo de formación</t>
     <t id="112">Desbloquea el módulo de formación: un módulo de estación donde un profesor forma hasta a diez de tus empleados.</t>
   </page>
