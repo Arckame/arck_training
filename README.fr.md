@@ -71,7 +71,6 @@ natifs : les corrections sont les bienvenues (fichiers [`mod/t/`](mod/t/)).
 |--------|---------|
 | [`mod/`](mod/) | Le mod lui-même (contenu de l'extension) : `content.xml`, scripts Mission Director (`md/`), données (`libraries/`), interface Lua (`ui/`), textes (`t/`), modèle 3D et icône (`assets/`, `index/`). |
 | [`tools/`](tools/) | Scripts Python de génération : maillage du module (`generate_module_mesh.py`, avec `xmf.py` pour lire et écrire les `.xmf` du jeu) et icône (`generate_module_icon.py`). Les fichiers produits sont versionnés dans `mod/` ; ne pas les éditer à la main. |
-| [`docs/plans/`](docs/plans/) | Plans de conception et d'implémentation. |
 
 ## Développement
 

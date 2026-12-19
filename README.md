@@ -67,7 +67,6 @@ are welcome (files [`mod/t/`](mod/t/)).
 |------|----------|
 | [`mod/`](mod/) | The mod itself (extension contents): `content.xml`, Mission Director scripts (`md/`), data (`libraries/`), Lua UI (`ui/`), texts (`t/`), 3D model and icon (`assets/`, `index/`). |
 | [`tools/`](tools/) | Python generation scripts: the module mesh (`generate_module_mesh.py`, with `xmf.py` to read and write the game's `.xmf` files) and its icon (`generate_module_icon.py`). Their output is committed in `mod/`; do not edit it by hand. |
-| [`docs/plans/`](docs/plans/) | Design and implementation plans (in French). |
 
 ## Development
 

@@ -32,3 +32,6 @@ __pycache__/
 
 # Captures et bannières pour les pages Nexus Mods et Steam (non versionnées)
 screenshots/
+
+# Documentation de travail (plans, publication ; non versionnée)
+/docs/
