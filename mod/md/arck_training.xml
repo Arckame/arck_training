@@ -34,7 +34,7 @@
        "running;<end time>;<cycles done>;<cycles total>"), with "arckTrainingTeacher" in between (param = the teacher
        assigned to the station, on board or on the way, or 'none'): the Lua side cannot read who holds the mod's post.
        Resent by FixTransfers when the teacher changes (global.$ArckTraining_Teachers: station -> teacher last sent).
-     Every log line starts with [ArckTraining]. -->
+     Only anomalies are logged; every log line starts with [ArckTraining]. -->
 <mdscript name="ArckTraining" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
   <cues>
     <!-- Default settings, before the options (sent at least 1 s after the load, see md/arck_training_options.xml): the
@@ -67,7 +67,6 @@
         <do_if value="ware.research_arck_training_module.research.unlocked">
           <add_blueprints wares="ware.module_arck_training_01" />
         </do_if>
-        <debug_text text="'[ArckTraining] Research done: ' + ware.research_arck_training_module.research.unlocked + ' | module blueprint: ' + player.blueprints.{ware.module_arck_training_01}.any.exists" filter="error" />
         <set_value name="global.$ArckTraining_Equipped" exact="[]" />
         <find_station name="$Stations" owner="faction.player" space="player.galaxy" multiple="true" />
         <do_for_each name="$Station" in="$Stations">
@@ -76,7 +75,6 @@
           </run_actions>
           <do_if value="$IsEquipped">
             <append_to_list name="global.$ArckTraining_Equipped" exact="$Station" />
-            <debug_text text="'[ArckTraining] Equipped station: ' + $Station.knownname + ' ' + $Station.idcode + ' | teacher=' + @$Station.assignedcontrolentity.{global.$ArckTraining_TeacherPost}.knownname + ' | students listed / on board=' + $Station.people.{global.$ArckTraining_StudentRole}.count + ' / ' + $Station.availablepeople.{global.$ArckTraining_StudentRole}.count + ' | session=' + global.$ArckTraining_Sessions.{$Station}?" filter="error" />
             <raise_lua_event name="'arckTrainingEquipped'" param="$Station" />
             <run_actions ref="SendState">
               <param name="Station" value="$Station" />
@@ -128,7 +126,6 @@
       </conditions>
       <actions>
         <add_blueprints wares="ware.module_arck_training_01" />
-        <debug_text text="'[ArckTraining] Research done: module blueprint given'" filter="error" />
         <show_notification text="[{79314,102}, {79314,71}]" />
       </actions>
     </cue>
@@ -151,7 +148,6 @@
           </run_actions>
           <do_if value="$IsEquipped">
             <append_to_list name="global.$ArckTraining_Equipped" exact="$Station" />
-            <debug_text text="'[ArckTraining] Station equipped: ' + $Station.knownname + ' ' + $Station.idcode" filter="error" />
             <raise_lua_event name="'arckTrainingEquipped'" param="$Station" />
             <run_actions ref="SendState">
               <param name="Station" value="$Station" />
@@ -183,7 +179,6 @@
           </run_actions>
           <do_if value="not $IsEquipped">
             <remove_from_list name="global.$ArckTraining_Equipped" exact="$Station" />
-            <debug_text text="'[ArckTraining] Station no longer equipped: ' + @$Station.knownname" filter="error" />
             <do_if value="$Station.exists">
               <raise_lua_event name="'arckTrainingUnequipped'" param="$Station" />
             </do_if>
@@ -199,12 +194,8 @@
                   <run_actions ref="TravelDone" result="$Place">
                     <param name="Actor" value="$Instance" />
                     <param name="Station" value="$Station" />
-                    <param name="Name" value="'Student ' + $Station.people.{$Template}.name" />
                   </run_actions>
                 </do_if>
-                <do_else>
-                  <debug_text text="'[ArckTraining] Student ' + $Station.people.{$Template}.name + ': character left on board of ' + $Station.knownname + ' removed'" filter="error" />
-                </do_else>
                 <do_if value="$Place">
                   <set_npc_template_traits object="$Station" template="$Template" intransit="false" temporary="false" hidden="false" busy="false" />
                   <destroy_object object="$Instance" />
@@ -216,7 +207,6 @@
               <run_actions ref="TravelDone" result="$Place">
                 <param name="Actor" value="$Teacher" />
                 <param name="Station" value="$Station" />
-                <param name="Name" value="'Teacher ' + $Teacher.knownname" />
               </run_actions>
               <do_if value="$Place">
                 <assign_control_entity actor="$Teacher" object="$Station" post="global.$ArckTraining_TeacherPost" transfer="true" />
@@ -248,7 +238,6 @@
       <params>
         <param name="Actor" />
         <param name="Station" />
-        <param name="Name" />
       </params>
       <actions>
         <do_if value="not global.$ArckTraining_Arrivals.{$Actor}?">
@@ -265,14 +254,12 @@
           </do_else>
           <set_value name="$Time" exact="[$Time, 600s].min" />
           <set_value name="global.$ArckTraining_Arrivals.{$Actor}" exact="player.age + $Time" />
-          <debug_text text="'[ArckTraining] ' + $Name + ' on the way from ' + @$From.knownname + ' to ' + $Station.knownname + ' (gates: ' + $Gates + '), arrival in ' + $Time + ' s'" filter="error" />
           <return value="false" />
         </do_if>
         <do_if value="player.age lt global.$ArckTraining_Arrivals.{$Actor}">
           <return value="false" />
         </do_if>
         <remove_value name="global.$ArckTraining_Arrivals.{$Actor}" />
-        <debug_text text="'[ArckTraining] ' + $Name + ' arrived: placed on board ' + $Station.knownname" filter="error" />
         <return value="true" />
       </actions>
     </library>
@@ -286,7 +273,6 @@
         <run_actions ref="Setup" />
         <set_value name="$Request" exact="event.param2" />
         <set_value name="$Station" exact="event.param3" />
-        <debug_text text="'[ArckTraining] UI request ' + $Request + ' for ' + @$Station.knownname" filter="error" />
         <do_if value="$Request == 'cancel'">
           <run_actions ref="StopSession">
             <param name="Station" value="$Station" />
@@ -343,7 +329,6 @@
           <set_value name="$Total" exact="$Cycles" />
           <set_value name="$CycleTime" exact="global.$ArckTraining_CycleMinutes * 1min" />
           <set_value name="global.$ArckTraining_Sessions.{$Station}" exact="table[$start = player.age, $end = player.age + $Total * $CycleTime, $total = $Total, $done = 0, $next = player.age + $CycleTime, $cycle = $CycleTime]" />
-          <debug_text text="'[ArckTraining] Session started on ' + $Station.knownname + ': ' + $Total + ' cycles of ' + $CycleTime + ' s, teacher ' + $Teacher.knownname + ', ' + $Students + ' students, cost ' + $CostCredits + ' Cr'" filter="error" />
           <show_notification text="[{79314,102}, {79314,72}.[$Station.knownname]]" />
         </do_else>
         <run_actions ref="SendState">
@@ -365,7 +350,6 @@
         </do_if>
         <set_value name="$Session" exact="global.$ArckTraining_Sessions.{$Station}" />
         <remove_value name="global.$ArckTraining_Sessions.{$Station}" />
-        <debug_text text="'[ArckTraining] Session stopped (' + $Reason + ') on ' + @$Station.knownname + ' after ' + $Session.$done + '/' + $Session.$total + ' cycles'" filter="error" />
         <do_if value="$Reason == 'finished'">
           <show_notification text="[{79314,102}, {79314,73}.[$Station.knownname]]" />
         </do_if>
@@ -411,7 +395,6 @@
               </run_actions>
               <set_value name="$Session.$done" exact="1" operation="add" />
               <set_value name="$Session.$next" exact="$Session.$next + (if $Session.$cycle? then $Session.$cycle else 30min)" />
-              <debug_text text="'[ArckTraining] Cycle ' + $Session.$done + '/' + $Session.$total + ' done on ' + $Station.knownname" filter="error" />
               <do_if value="$Session.$done ge $Session.$total">
                 <run_actions ref="StopSession">
                   <param name="Station" value="$Station" />
@@ -437,7 +420,6 @@
         <set_value name="$Teacher" exact="$Station.assignedcontrolentity.{global.$ArckTraining_TeacherPost}" />
         <set_value name="$SkillTypes" exact="[skilltype.piloting, skilltype.engineering, skilltype.boarding, skilltype.management]" />
         <do_for_each name="$Student" in="$Station.availablepeople.{global.$ArckTraining_StudentRole}.list">
-          <set_value name="$Gains" exact="''" />
           <set_value name="$Eligible" exact="[]" comment="skills lower than the teacher's" />
           <do_for_each name="$Type" in="$SkillTypes">
             <do_if value="$Station.people.{$Student}.skill.{$Type} lt $Teacher.skill.{$Type}">
@@ -446,29 +428,15 @@
           </do_for_each>
           <do_if value="$Eligible.count gt 0" chance="50" comment="at most 1 skill point per cycle">
             <set_value name="$Type" exact="$Eligible.random" comment="uniform among the eligible skills" />
-            <set_value name="$Before" exact="$Station.people.{$Student}.skill.{$Type}" />
             <add_skill object="$Station" template="$Student" type="$Type" exact="1" />
-            <do_if value="$Station.people.{$Student}.skill.{$Type} gt $Before">
-              <set_value name="$Gains" exact="$Gains + ' ' + $Type + '+1'" />
-            </do_if>
           </do_if>
-          <do_elseif value="$Eligible.count == 0">
-            <set_value name="$Gains" exact="' (no eligible skill)'" />
-          </do_elseif>
-          <set_value name="$Before" exact="$Station.people.{$Student}.skill.morale" />
-          <do_if value="$Before lt 15">
+          <do_if value="$Station.people.{$Student}.skill.morale lt 15">
             <add_skill object="$Station" template="$Student" type="skilltype.morale" exact="1" chance="50" />
-            <do_if value="$Station.people.{$Student}.skill.morale gt $Before">
-              <set_value name="$Gains" exact="$Gains + ' morale+1'" />
-            </do_if>
           </do_if>
-          <debug_text text="'[ArckTraining]   student ' + $Station.people.{$Student}.name + ':' + (if $Gains == '' then ' no gain' else $Gains) + ' | piloting/engineering/boarding/management/morale=' + $Station.people.{$Student}.skill.piloting + '/' + $Station.people.{$Student}.skill.engineering + '/' + $Station.people.{$Student}.skill.boarding + '/' + $Station.people.{$Student}.skill.management + '/' + $Station.people.{$Student}.skill.morale" filter="error" />
         </do_for_each>
-        <set_value name="$Before" exact="$Teacher.skill.morale" />
-        <do_if value="$Before lt 15">
+        <do_if value="$Teacher.skill.morale lt 15">
           <add_skill entity="$Teacher" type="skilltype.morale" exact="1" chance="50" />
         </do_if>
-        <debug_text text="'[ArckTraining]   teacher ' + $Teacher.knownname + ': morale ' + $Before + ' -> ' + $Teacher.skill.morale + ' | piloting/engineering/boarding/management=' + $Teacher.skill.piloting + '/' + $Teacher.skill.engineering + '/' + $Teacher.skill.boarding + '/' + $Teacher.skill.management" filter="error" />
       </actions>
     </library>
 

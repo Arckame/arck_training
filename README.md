@@ -5,7 +5,7 @@
 A mod for **X4: Foundations** (Egosoft): a station module to **train the
 player's personnel**.
 
-**Version 1.0.** Player's guide: [`mod/README.md`](mod/README.md).
+**Version 1.1.** Player's guide: [`mod/README.md`](mod/README.md).
 
 ## Features
 

@@ -282,12 +282,8 @@ local function hookHireContext(menu)
 		local data = menu.contextMenuData or {}
 		if data.hireRole and not data.hireIsMission then
 			local optionid = (data.hireIsPost and "post:" or "role:") .. data.hireRole
-			local reason = hireBlockReason(hireActor(menu), data.hireObject, optionid)
-			if (not reason) and hireOptionHidden(data.hireObject, optionid) then
-				reason = "post not available on this station"
-			end
-			if reason then
-				DebugError("[ArckTraining] hire refused (" .. optionid .. "): " .. reason)
+			if hireBlockReason(hireActor(menu), data.hireObject, optionid)
+				or hireOptionHidden(data.hireObject, optionid) then
 				return
 			end
 		end
@@ -361,7 +357,6 @@ local function hookInfoContext(menu)
 	local originalFire = menu.infoSubmenuFireNPC
 	menu.infoSubmenuFireNPC = function (controllable, entity, person, ...)
 		if isLockedActor(entity, controllable, person) then
-			DebugError("[ArckTraining] fire refused: " .. TEXT_LOCKED)
 			menu.closeContextMenu()
 			return
 		end
@@ -725,7 +720,6 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 		row[1]:setColSpan(7):createButton({ height = Helper.standardTextHeight })
 			:setText(ReadText(TEXT_PAGE, 56), { halign = "center" })
 		row[1].handlers.onClick = function ()
-			DebugError("[ArckTraining] UI: cancel session on " .. tostring(stationkey))
 			AddUITriggeredEvent("ArckTraining", "cancel", luastation)
 		end
 	else
@@ -769,7 +763,6 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 			:createButton({ height = Helper.standardTextHeight, active = mouseovertext == "", mouseOverText = mouseovertext })
 			:setText(ReadText(TEXT_PAGE, 60), { halign = "center" })
 		row[1].handlers.onClick = function ()
-			DebugError("[ArckTraining] UI: start session of " .. chosen .. " cycles on " .. tostring(stationkey))
 			AddUITriggeredEvent("ArckTraining", "start_" .. chosen, luastation)
 		end
 	end
@@ -1057,14 +1050,10 @@ local function hookCrewTransfer(menu)
 		for _, seed in ipairs(tostation) do
 			C.AssignHiredActor({ personcontrollable = ship, personseed = seed }, station, nil, STUDENT_ROLE, false)
 		end
-		local roles = {}
 		for _, seed in ipairs(toship) do
-			local role = crew.arckRoles[seed] or "marine"
-			C.AssignHiredActor({ personcontrollable = station, personseed = seed }, ship, nil, role, false)
-			table.insert(roles, role)
+			local actor = { personcontrollable = station, personseed = seed }
+			C.AssignHiredActor(actor, ship, nil, crew.arckRoles[seed] or "marine", false)
 		end
-		DebugError("[ArckTraining] crew transfer: " .. #tostation .. " to station " .. tostring(key(station))
-			.. " as students, " .. #toship .. " to ship " .. tostring(key(ship)) .. " (" .. table.concat(roles, ", ") .. ")")
 		return true, ""
 	end
 
@@ -1096,21 +1085,16 @@ local function hookInteractMenu(menu)
 	end
 end
 
--- Installed once; retried when a station is reported equipped (the interact menu may load after this file).
+-- Installed once; retried when a station is reported equipped (the interact menu may load after this file). Returns
+-- whether the hook is installed.
 local interactHooked = false
-local function installInteractHook(context)
-	if interactHooked then
-		return
-	end
-	local interactmenu = findMenu("InteractMenu")
+local function installInteractHook()
+	local interactmenu = (not interactHooked) and findMenu("InteractMenu")
 	if interactmenu and type(interactmenu.insertInteractionContent) == "function" then
 		hookInteractMenu(interactmenu)
 		interactHooked = true
-		DebugError("[ArckTraining] " .. context .. ", InteractMenu hook installed")
-	else
-		DebugError("[ArckTraining] " .. context
-			.. ", InteractMenu.insertInteractionContent not found: crew transfer not opened yet")
 	end
+	return interactHooked
 end
 
 -- ---------------------------------------------------------------------------------------------------------------
@@ -1174,19 +1158,17 @@ end
 -- Events from the MD
 
 local function onEquipped(_, station)
-	installInteractHook("Station equipped")
+	if not installInteractHook() then
+		DebugError("[ArckTraining] InteractMenu.insertInteractionContent not found: crew transfer not opened")
+	end
 	station = ConvertIDTo64Bit(station)
 	equipped[key(station)] = true
-	local name, idcode = GetComponentData(station, "name", "idcode")
-	DebugError("[ArckTraining] Lua: equipped " .. tostring(name) .. " " .. tostring(idcode)
-		.. " (" .. tostring(key(station)) .. ")")
 	refreshCrewTab(station)
 end
 
 local function onUnequipped(_, station)
 	equipped[key(station)] = nil
 	sessions[key(station)] = nil
-	DebugError("[ArckTraining] Lua: no longer equipped " .. tostring(key(station)))
 	refreshCrewTab(station)
 end
 
@@ -1217,8 +1199,6 @@ local function onStateData(_, data)
 	else
 		sessions[key(station)] = nil
 	end
-	DebugError("[ArckTraining] Lua: state of " .. tostring(key(station)) .. " = " .. tostring(data)
-		.. ", teacher " .. tostring(teachers[key(station)]))
 	refreshCrewTab(station)
 end
 
@@ -1255,20 +1235,18 @@ local function init()
 		hookInfoContext(menu)
 		hookCrewTab(menu)
 		hookCrewTransfer(menu)
-		DebugError("[ArckTraining] Lua loaded, MapMenu hooks installed")
 	elseif menu then
-		DebugError("[ArckTraining] Lua loaded, MapMenu functions not found (" .. table.concat(missing, ", ") .. "): no hook")
+		DebugError("[ArckTraining] MapMenu functions not found (" .. table.concat(missing, ", ") .. "): no hook")
 	else
-		DebugError("[ArckTraining] Lua loaded, MapMenu not found: no hook")
+		DebugError("[ArckTraining] MapMenu not found: no hook")
 	end
-	installInteractHook("Lua loaded")
+	installInteractHook()
 
 	local planner = findMenu("StationConfigurationMenu")
 	if planner and type(planner.refreshPlan) == "function" and type(planner.displayModules) == "function" then
 		hookStationPlanner(planner)
-		DebugError("[ArckTraining] Lua loaded, StationConfigurationMenu hooks installed")
 	else
-		DebugError("[ArckTraining] Lua loaded, StationConfigurationMenu functions not found: modules per station not limited")
+		DebugError("[ArckTraining] StationConfigurationMenu functions not found: modules per station not limited")
 	end
 end
 
