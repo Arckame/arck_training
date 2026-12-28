@@ -5,7 +5,7 @@
 Mod pour **X4: Foundations** (Egosoft) : un module de station qui permet de
 **former le personnel** du joueur.
 
-**Version 1.1.** Guide du joueur : [`mod/README.fr.md`](mod/README.fr.md).
+**Version 1.1.1.** Guide du joueur : [`mod/README.fr.md`](mod/README.fr.md).
 
 ## Fonctionnalités
 

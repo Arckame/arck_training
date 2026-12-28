@@ -213,8 +213,25 @@
                 <set_entity_traits entity="$Teacher" intransit="false" hidden="false" />
               </do_if>
             </do_if>
+            <do_if value="$Teacher and $Teacher.exists and $Teacher.controllable == $Station">
+              <run_actions ref="KeepTeacher">
+                <param name="Teacher" value="$Teacher" />
+                <param name="Station" value="$Station" />
+              </run_actions>
+            </do_if>
             <!-- new teacher (hired, moved away): tell the Lua side -->
-            <do_if value="@global.$ArckTraining_Teachers.{$Station} != $Teacher">
+            <set_value name="$Former" exact="@global.$ArckTraining_Teachers.{$Station}" />
+            <do_if value="$Former != $Teacher">
+              <do_if value="$Former and $Former.exists">
+                <!-- replaced: the game makes the former teacher a crew member of the station, but leaves $Stay -->
+                <do_if value="@$Former.$Stay and $Former.roleobject == $Station">
+                  <remove_value name="$Former.$Stay" />
+                  <signal_objects object="$Former" param="'npc_state_reinit'" />
+                </do_if>
+              </do_if>
+              <do_elseif value="$Former and not $Teacher">
+                <debug_text text="'[ArckTraining] No teacher left on ' + $Station.knownname + ' (' + $Station.idcode + '), the former one no longer exists: dismissed, reassigned or lost' + (if global.$ArckTraining_Sessions? and global.$ArckTraining_Sessions.{$Station}? then ' (session running)' else '')" filter="error" />
+              </do_elseif>
               <run_actions ref="SendState">
                 <param name="Station" value="$Station" />
               </run_actions>
@@ -229,6 +246,38 @@
         </do_for_each>
       </actions>
     </cue>
+
+    <!-- Keeps the teacher on board in the control room (virtual room, always there). With the mod's post, the game's NPC
+         state machine picks STATE_idle: the teacher wanders through the station, including the dynamic interiors
+         (manager's office, bar, ...), which the game destroys with everybody inside when the player goes away. It only
+         rescues its own characters (manager, ...): the teacher was lost for good. $Stay is the game's own flag for an NPC
+         that does not move (STATE_stay); the game removes it when the NPC is reassigned (NPCAssigned). Not during a
+         conversation with the player: done at the next check. -->
+    <library name="KeepTeacher" purpose="run_actions">
+      <params>
+        <param name="Teacher" />
+        <param name="Station" />
+      </params>
+      <actions>
+        <do_if value="player.conversationactor == $Teacher">
+          <return />
+        </do_if>
+        <do_if value="not @$Teacher.$Stay">
+          <set_value name="$Teacher.$Stay" exact="true" />
+          <signal_objects object="$Teacher" param="'npc_state_reinit'" />
+        </do_if>
+        <do_if value="$Teacher.istemporary">
+          <set_entity_traits entity="$Teacher" temporary="false" comment="temporary NPCs are destroyed when the player goes away" />
+        </do_if>
+        <do_if value="$Station.controlroom and $Teacher.room != $Station.controlroom">
+          <do_if value="$Teacher.iswalking">
+            <stop_actor_walk actor="$Teacher" />
+          </do_if>
+          <add_actor_to_post_location actor="$Teacher" />
+          <set_entity_traits entity="$Teacher" intransit="false" hidden="false" />
+        </do_if>
+      </actions>
+    </library>
 
     <!-- Simulated travel of a stuck character (FixTransfers): the first time it is seen, its arrival time is computed
          (30 s plus 1 s per 500 m in the same sector, or 60 s plus 2 min per gate, at most 10 min) and kept in

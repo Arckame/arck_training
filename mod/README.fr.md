@@ -2,7 +2,7 @@
 
 *[English version](README.md)*
 
-*Version 1.1, pour X4: Foundations 9.00 ou plus récent*
+*Version 1.1.1, pour X4: Foundations 9.00 ou plus récent*
 
 **Arck Training** ajoute un nouveau module de station, où l'un de vos employés
 expérimentés peut en former jusqu'à dix autres. Choisissez un professeur, envoyez
