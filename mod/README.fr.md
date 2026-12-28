@@ -11,15 +11,17 @@ pilotes, ingénieurs, soldats et gestionnaires.
 
 - **Un nouveau module de station**, débloqué par une recherche à votre QG, c'est 
   un module de type "welfare", un seul maximum par station.
-- **Un professeur et jusqu'à dix étudiants** par station, affectés avec les
-  menus habituels du jeu.
-- **Des sessions de formation payantes**, de 30 minutes à 24 heures, lancées
-  depuis l'onglet Équipage de la station.
+- **Un professeur et jusqu'à dix étudiants** (par défaut) par station, affectés
+  avec les menus habituels du jeu.
+- **Des sessions de formation payantes**, de 30 minutes à 24 heures (par
+  défaut), lancées depuis l'onglet Équipage de la station.
 - **Quatre compétences enseignées** : pilotage, ingénierie, abordage et
   gestion. Le moral progresse lui aussi.
 - **Une limite pour préserver l'équilibre** : un étudiant ne dépasse jamais
   son professeur, vos meilleurs éléments sont donc précieux.
 - **Disponible dans les 16 langues du jeu.** Aucun DLC ni autre mod requis.
+- **Deux réglages facultatifs**, si vous utilisez aussi *Mod Support APIs* de
+  SirNukes.
 
 ## Pourquoi ce mod ?
 
@@ -136,8 +138,10 @@ Une notification vous signale la fin de la session.
 
 ### Coût
 
-Toute la session est payée au lancement. Chaque cycle de 30 minutes coûte
-**200 Cr pour le professeur** et **100 Cr par étudiant**.
+Toute la session est payée au lancement. Chaque cycle (30 minutes par
+défaut) coûte **200 Cr pour le professeur** et **100 Cr par étudiant**.
+
+Avec les réglages par défaut :
 
 | Durée | 1 étudiant | 5 étudiants | 10 étudiants |
 |-------|-----------:|------------:|-------------:|
@@ -149,7 +153,8 @@ Toute la session est payée au lancement. Chaque cycle de 30 minutes coûte
 ## 7. Comment les étudiants progressent
 
 Les compétences se mesurent en points : 3 points font une étoile, avec un
-maximum de 15 points (5 étoiles). À la fin de chaque cycle de 30 minutes :
+maximum de 15 points (5 étoiles). À la fin de chaque cycle (30 minutes par
+défaut) :
 
 - **Compétences** : chaque étudiant a 50 % de chances de gagner 1 point dans
   une compétence, tirée au hasard parmi celles où il est **inférieur au
@@ -157,7 +162,7 @@ maximum de 15 points (5 étoiles). À la fin de chaque cycle de 30 minutes :
 - **Moral** : chaque étudiant, ainsi que le professeur, a 50 % de chances de
   gagner 1 point. Le moral n'est pas limité par le niveau du professeur.
 
-En moyenne, un étudiant gagne un point de compétence par heure, soit une
+En moyenne, avec les réglages par défaut, un étudiant gagne un point de compétence par heure, soit une
 étoile toutes les trois heures. Les durées sont en temps de jeu : le SETA les
 accélère.
 
@@ -180,6 +185,29 @@ Les étudiants restent sur la station jusqu'à ce que vous les déplaciez :
   lui donner sur le vaisseau ;
 - **vers tout autre poste**, comme capitaine ou gestionnaire de station : faites un
   clic droit sur son nom et choisissez **Travaillez ailleurs pour moi**.
+
+## 9. Réglages (facultatif)
+
+Si [Mod Support APIs](https://www.nexusmods.com/x4foundations/mods/503) de
+SirNukes est installé, le menu des options du jeu contient une page **Extension
+Options**, dont la section **Module de formation** propose deux réglages :
+
+| Réglage | Défaut | Plage |
+|---------|-------:|------:|
+| Durée d'un cycle de formation | 30 min | 10 à 60 min |
+| Nombre maximal d'étudiants par station | 10 | 1 à 30 |
+
+- Une session compte de 1 à 48 cycles, sa durée suit donc le premier réglage :
+  jusqu'à 8 heures avec des cycles de 10 minutes, jusqu'à 48 heures avec des
+  cycles de 60 minutes.
+- Le coût et les chances de progrès sont comptés **par cycle** : des cycles plus
+  courts forment plus vite, pour le même prix par cycle.
+- Une session en cours garde la durée de cycle fixée à son lancement.
+- Si une station a déjà plus d'étudiants que le nouveau maximum, ils restent,
+  mais personne ne peut les rejoindre.
+- Les réglages sont communs à toutes vos sauvegardes.
+
+Sans ce mod, Arck Training utilise les valeurs par défaut.
 
 ## Dépannage
 

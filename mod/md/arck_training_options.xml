@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arck Training: settings shown in the "Extension Options" menu of SirNukes' "Mod Support APIs" (ws_2042901274), an
+     optional mod. Without it, nothing here runs and the defaults of md/arck_training.xml (ResetSettings) apply.
+     The API stores the values itself, outside of the savegames (same values for all games). -->
+<mdscript name="ArckTrainingOptions" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
+  <cues>
+    <!-- UI event raised by the Lua side of the API on every game load and UI reload; never without the API. The API's cue
+         md.Simple_Menu_Options.Reloaded is not used: without the API, naming it in a condition logs two errors on every
+         load. The delay lets the API, which resets its list of options on the same event, do it first. -->
+    <cue name="RegisterOptions" instantiate="true">
+      <conditions>
+        <event_ui_triggered screen="'Simple_Menu'" control="'reloaded'" />
+      </conditions>
+      <delay exact="1s" />
+      <actions>
+        <signal_cue_instantly cue="md.Simple_Menu_Options.Register_Option" param="table[
+          $id = 'arck_training_cycle_minutes',
+          $name = {79314,121},
+          $mouseover = {79314,122},
+          $category = {79314,101},
+          $type = 'slidercell',
+          $default = 30,
+          $args = table[$min = 10, $max = 60, $step = 5, $suffix = {1001,103}],
+          $callback = OnCycleMinutes
+        ]" />
+        <signal_cue_instantly cue="md.Simple_Menu_Options.Register_Option" param="table[
+          $id = 'arck_training_max_students',
+          $name = {79314,123},
+          $mouseover = {79314,124},
+          $category = {79314,101},
+          $type = 'slidercell',
+          $default = 10,
+          $args = table[$min = 1, $max = 30, $step = 1],
+          $callback = OnMaxStudents
+        ]" />
+      </actions>
+    </cue>
+
+    <!-- Signalled by the API at registration (stored value) and on each change by the player. (...)i: a value coming from
+         a slider is a float. -->
+    <cue name="OnCycleMinutes" instantiate="true">
+      <conditions>
+        <event_cue_signalled />
+      </conditions>
+      <actions>
+        <set_value name="global.$ArckTraining_CycleMinutes" exact="(event.param.$value)i" />
+        <run_actions ref="md.ArckTraining.SendSettings" />
+      </actions>
+    </cue>
+    <cue name="OnMaxStudents" instantiate="true">
+      <conditions>
+        <event_cue_signalled />
+      </conditions>
+      <actions>
+        <set_value name="global.$ArckTraining_MaxStudents" exact="(event.param.$value)i" />
+        <run_actions ref="md.ArckTraining.SendSettings" />
+      </actions>
+    </cue>
+  </cues>
+</mdscript>

@@ -40,6 +40,9 @@ player's personnel**.
 - X4: Foundations **9.00** or later.
 - A **Headquarters** (for the research).
 - No DLC or other mod required.
+- Optional: SirNukes' *Mod Support APIs*, to change the duration of a cycle
+  (10 to 60 minutes) and the number of students per station (1 to 30).
+  Without it, the default values described above apply.
 
 ## Installation
 

@@ -4,7 +4,8 @@
 --   "arckTrainingUnequipped" (param = station) -> the station lost its training module;
 --   "arckTrainingState"     (param = station) followed by
 --   "arckTrainingTeacher"   (param = teacher assigned to the station, on board or on the way, or "none") and
---   "arckTrainingStateData" (param = "idle" or "running;<end time>;<cycles done>;<cycles total>") -> session state.
+--   "arckTrainingStateData" (param = "idle" or "running;<end time>;<cycles done>;<cycles total>") -> session state;
+--   "arckTrainingSettings"  (param = "<minutes per cycle>;<students per station>") -> settings.
 -- Sends to it: AddUITriggeredEvent("ArckTraining", "start_<cycles>" | "cancel", station).
 --
 -- Teacher = post "arck_teacher", students = role "arck_student", both defined by the mod (libraries/posts.xml,
@@ -21,7 +22,7 @@
 -- 3. Crew tab of an equipped station (menu.setupCrewInfoSubmenuRows, mode "station"): a "Teacher" section like the
 --    game's individual trainee (the teacher is hidden from "Player Employees On Board" by filtering the global GetNPCs
 --    while the game's function runs), then a "Training" section: students, then duration / cost / start button, or
---    remaining time / cycles / cancel button. Order: "Training" (sort, displayed skill), "Teacher", "Students n / 10",
+--    remaining time / cycles / cancel button. Order: "Training" (sort, displayed skill), "Teacher", "Students n / max",
 --    "Session". Person rows: +/- for the skills, right click for the game's context menu.
 --    Like the game's "Full Crew List", students can be sorted (name, skill) and one skill chosen for display (or the
 --    average of the skills taught); skills where a student can no longer progress (teacher's level, morale 15) are
@@ -29,7 +30,7 @@
 --    People on their way are greyed out: students arriving (not arrived) or leaving (transfer scheduled), teacher
 --    arriving (assigned but not on board yet) or leaving (on board, with the post, but no longer the station's
 --    teacher).
--- 4. Limits: at most MAX_STUDENTS students (counting those on their way); while a session runs, its teacher and
+-- 4. Limits: at most maxStudents students (counting those on their way); while a session runs, its teacher and
 --    students can neither leave (work somewhere else, fire) nor be joined by new ones. Applied by greying out the
 --    controls (tooltip) and by refusing the action in the game's confirmation function (menu.buttonHire,
 --    menu.infoSubmenuFireNPC); crew transfer: see 5. The game's crew sliders ignore the mod's role: nothing to limit
@@ -50,11 +51,9 @@ local C = ffi.C
 
 local TEACHER_POST = "arck_teacher"
 local STUDENT_ROLE = "arck_student"
-local MAX_STUDENTS = 10
 local TEACHER_COST = 200	-- Cr per cycle, see md/arck_training.xml (StartSession)
 local STUDENT_COST = 100	-- Cr per student and per cycle
-local CYCLE_MINUTES = 30	-- game minutes per cycle, see md/arck_training.xml (global.$ArckTraining_CycleTime)
-local MAX_CYCLES = 48	-- 48 x 30 min = 24 h, longest session (StartSession only accepts start_1 .. start_48)
+local MAX_CYCLES = 48	-- longest session (md/arck_training.xml, OnUIRequest, only accepts start_1 .. start_48)
 
 local MODULE_WARE = "module_arck_training_01"	-- see libraries/wares.xml
 local MODULE_MACRO = "arck_training_module_macro"
@@ -62,16 +61,23 @@ local MAX_MODULES = 1	-- training modules per station
 
 local TEXT_PAGE = 79314	-- t/0001-l*.xml
 local TEXT_LOCKED = ReadText(TEXT_PAGE, 52)
-local TEXT_FULL = string.format(ReadText(TEXT_PAGE, 53), MAX_STUDENTS)
+
+-- Settings, sent by the MD ("arckTrainingSettings"); same defaults as md/arck_training.xml (ResetSettings).
+local cycleMinutes = 30	-- game minutes per cycle
+local maxStudents = 10	-- students per station
 
 local equipped = {}		-- tonumber(station id) -> true
 local sessions = {}		-- tonumber(station id) -> { station, endtime, done, total }, only while a session runs
-local cycles = {}		-- tonumber(station id) -> duration chosen in the crew tab, in cycles of CYCLE_MINUTES
+local cycles = {}		-- tonumber(station id) -> duration chosen in the crew tab, in cycles of cycleMinutes
 local teachers = {}		-- tonumber(station id) -> teacher assigned to the station (from the MD), or false
 local stateStation		-- station of the last "arckTrainingState" event, waiting for its data
 
 local function key(id)
 	return id and tonumber(ConvertStringTo64Bit(tostring(id)))
+end
+
+local function textFull()
+	return string.format(ReadText(TEXT_PAGE, 53), maxStudents)
 end
 
 local function isEquipped(id)
@@ -220,8 +226,8 @@ local function hireBlockReason(actor, target, optionid)
 		if inSession(target) then
 			return TEXT_LOCKED
 		end
-		if (optionid == "role:" .. STUDENT_ROLE) and (countStudents(target, true) >= MAX_STUDENTS) then
-			return TEXT_FULL
+		if (optionid == "role:" .. STUDENT_ROLE) and (countStudents(target, true) >= maxStudents) then
+			return textFull()
 		end
 	end
 end
@@ -678,7 +684,7 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 
 	-- students
 	local arriving = #students - onboard
-	local count = onboard .. " / " .. MAX_STUDENTS .. ((arriving > 0) and (" (+" .. arriving .. ")") or "")
+	local count = onboard .. " / " .. maxStudents .. ((arriving > 0) and (" (+" .. arriving .. ")") or "")
 	rowgroup = addHeader(inputtable, ReadText(TEXT_PAGE, 3) .. " " .. count)
 	for _, student in ipairs(students) do
 		local extendid = "arck_student_" .. tostring(student.seed)
@@ -726,7 +732,7 @@ local function addTrainingSection(menu, inputtable, station, instance, teacher)
 		local chosen = cycles[stationkey] or 1
 		local options = {}
 		for c = 1, MAX_CYCLES do
-			local minutes = c * CYCLE_MINUTES
+			local minutes = c * cycleMinutes
 			local text = (minutes < 60) and (minutes .. " " .. ReadText(1001, 103))	-- min
 				or string.format("%d %s %02d", math.floor(minutes / 60), ReadText(1001, 102), minutes % 60)	-- h
 			table.insert(options, { id = tostring(c), text = text, icon = "", displayremoveoption = false })
@@ -828,11 +834,11 @@ end
 --   go back to any of these roles. Choosing a student in one row (menu.movePerson) removes them from the other rows,
 --   cancelling (menu.unmovePerson) puts them back; the game refreshes the context after each change on a station
 --   (menu.checkForNewCaptains), which rebuilds the sliders with the new amounts;
--- - shows "<students> / MAX_STUDENTS" as the station total instead of the station's people capacity;
+-- - shows "<students> / maxStudents" as the station total instead of the station's people capacity;
 -- - titles the station column "Students" instead of "Group Trainees" (ReadText replaced while the context is built);
 -- - replaces menu.performCrewExchange (check and confirmation): instead of C.PerformCrewExchange2, one
 --   C.AssignHiredActor per person, as "Work somewhere else" does: ship -> station as student, station -> ship in the
---   role of the row the student was chosen in. Refused while a session runs or beyond MAX_STUDENTS (reasons shown by
+--   role of the row the student was chosen in. Refused while a session runs or beyond maxStudents (reasons shown by
 --   menu.hireReasonLookup).
 
 local REASON_LOCKED = "arck_training_locked"
@@ -872,9 +878,9 @@ local function addStudentsToTransfer(menu, station)
 	end
 	local students = listStudents(station)
 	-- Station total: the game shows "<people on board> / <people capacity of the station>" (C.GetPeopleCapacity);
-	-- replaced by "<students> / MAX_STUDENTS" (red beyond it, menu.crewTransferTotalColor).
+	-- replaced by "<students> / maxStudents" (red beyond it, menu.crewTransferTotalColor).
 	crew.right.total = #students
-	crew.right.capacity = MAX_STUDENTS
+	crew.right.capacity = maxStudents
 	crew.arckPlacements = {}
 	crew.arckRoles = {}
 	for _, student in ipairs(students) do
@@ -1028,7 +1034,7 @@ local function hookCrewTransfer(menu)
 		if inSession(station) then
 			return false, REASON_LOCKED
 		end
-		if countStudents(station, true) - #toship + #tostation > MAX_STUDENTS then
+		if countStudents(station, true) - #toship + #tostation > maxStudents then
 			return false, REASON_FULL
 		end
 		for _, seed in ipairs(tostation) do
@@ -1067,7 +1073,7 @@ local function hookCrewTransfer(menu)
 		if reason == REASON_LOCKED then
 			return TEXT_LOCKED
 		elseif reason == REASON_FULL then
-			return TEXT_FULL
+			return textFull()
 		end
 		return originallookup(reason, ...)
 	end
@@ -1216,12 +1222,22 @@ local function onStateData(_, data)
 	refreshCrewTab(station)
 end
 
+local function onSettings(_, data)
+	local minutes, students = string.match(tostring(data), "^(%d+);(%d+)$")
+	if not minutes then
+		DebugError("[ArckTraining] Lua: invalid settings: " .. tostring(data))
+		return
+	end
+	cycleMinutes, maxStudents = tonumber(minutes), tonumber(students)
+end
+
 local function init()
 	RegisterEvent("arckTrainingEquipped", onEquipped)
 	RegisterEvent("arckTrainingUnequipped", onUnequipped)
 	RegisterEvent("arckTrainingState", onState)
 	RegisterEvent("arckTrainingTeacher", onTeacher)
 	RegisterEvent("arckTrainingStateData", onStateData)
+	RegisterEvent("arckTrainingSettings", onSettings)
 	local menu = findMenu("MapMenu")
 	local needed = {
 		"createHireContext", "buttonHire", "hireReasonLookup", "createInfoContext", "infoSubmenuFireNPC",

@@ -37,9 +37,13 @@
     <t id="75">Session stopped \(teacher or students missing\): %s</t>
     <t id="101">Training Module</t>
     <t id="102">Training</t>
-    <t id="103">Station module where a teacher trains up to ten students in piloting, engineering, boarding and management. Training sessions are started from the crew tab of the station.</t>
+    <t id="103">Station module where a teacher trains up to ten students \(by default\) in piloting, engineering, boarding and management. Training sessions are started from the crew tab of the station.</t>
     <t id="104">Only one training module per station.</t>
     <t id="111">Training Module</t>
-    <t id="112">Unlocks the training module: a station module where a teacher trains up to ten of your employees.</t>
+    <t id="112">Unlocks the training module: a station module where a teacher trains up to ten of your employees \(by default\).</t>
+    <t id="121">Training cycle duration</t>
+    <t id="122">Game time of one cycle. At the end of each cycle, students may gain a skill point. The cost of a cycle does not change. Running sessions keep their duration.</t>
+    <t id="123">Maximum number of students</t>
+    <t id="124">Maximum number of students per station. If there are already more, they stay, but nobody can join them.</t>
   </page>
 </language>

@@ -43,6 +43,9 @@ Mod pour **X4: Foundations** (Egosoft) : un module de station qui permet de
 - X4: Foundations **9.00** ou plus récent.
 - Un **QG** (pour la recherche).
 - Aucun DLC ni autre mod requis.
+- Facultatif : *Mod Support APIs* de SirNukes, pour régler la durée d'un cycle
+  (10 à 60 minutes) et le nombre d'étudiants par station (1 à 30). Sans lui,
+  les valeurs par défaut décrites ci-dessus s'appliquent.
 
 ## Installation
 

@@ -37,9 +37,13 @@
     <t id="75">Przerwano sesję \(brak nauczyciela lub studentów\): %s</t>
     <t id="101">Moduł szkoleniowy</t>
     <t id="102">Szkolenie</t>
-    <t id="103">Moduł stacji, w którym nauczyciel szkoli do dziesięciu studentów w pilotażu, inżynierii, abordażu i zarządzaniu. Sesje szkoleniowe rozpoczyna się w zakładce Załoga stacji.</t>
+    <t id="103">Moduł stacji, w którym nauczyciel szkoli do dziesięciu studentów \(domyślnie\) w pilotażu, inżynierii, abordażu i zarządzaniu. Sesje szkoleniowe rozpoczyna się w zakładce Załoga stacji.</t>
     <t id="104">Na stacji może być tylko jeden moduł szkoleniowy.</t>
     <t id="111">Moduł szkoleniowy</t>
-    <t id="112">Odblokowuje moduł szkoleniowy: moduł stacji, w którym nauczyciel szkoli do dziesięciu twoich pracowników.</t>
+    <t id="112">Odblokowuje moduł szkoleniowy: moduł stacji, w którym nauczyciel szkoli do dziesięciu twoich pracowników \(domyślnie\).</t>
+    <t id="121">Czas trwania cyklu szkolenia</t>
+    <t id="122">Czas gry jednego cyklu. Na koniec każdego cyklu studenci mogą zdobyć punkt umiejętności. Koszt cyklu się nie zmienia. Trwające sesje zachowują swój czas trwania.</t>
+    <t id="123">Maksymalna liczba studentów</t>
+    <t id="124">Maksymalna liczba studentów na stację. Jeśli jest ich już więcej, zostają, ale nikt nie może do nich dołączyć.</t>
   </page>
 </language>

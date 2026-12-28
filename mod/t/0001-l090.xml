@@ -37,9 +37,13 @@
     <t id="75">Oturum durduruldu \(öğretmen veya öğrenciler eksik\): %s</t>
     <t id="101">Eğitim Modülü</t>
     <t id="102">Eğitim</t>
-    <t id="103">Bir öğretmenin en fazla on öğrenciyi pilotluk, mühendislik, abordaj ve yönetim alanlarında eğittiği istasyon modülü. Eğitim oturumları istasyonun mürettebat sekmesinden başlatılır.</t>
+    <t id="103">Bir öğretmenin en fazla on öğrenciyi \(varsayılan\) pilotluk, mühendislik, abordaj ve yönetim alanlarında eğittiği istasyon modülü. Eğitim oturumları istasyonun mürettebat sekmesinden başlatılır.</t>
     <t id="104">Her istasyonda yalnızca bir eğitim modülü olabilir.</t>
     <t id="111">Eğitim Modülü</t>
-    <t id="112">Eğitim modülünün kilidini açar: bir öğretmenin en fazla on çalışanınızı eğittiği bir istasyon modülü.</t>
+    <t id="112">Eğitim modülünün kilidini açar: bir öğretmenin en fazla on çalışanınızı \(varsayılan\) eğittiği bir istasyon modülü.</t>
+    <t id="121">Eğitim döngüsü süresi</t>
+    <t id="122">Bir döngünün oyun süresi. Her döngünün sonunda öğrenciler bir beceri puanı kazanabilir. Döngünün maliyeti değişmez. Süren oturumlar kendi sürelerini korur.</t>
+    <t id="123">En fazla öğrenci sayısı</t>
+    <t id="124">İstasyon başına en fazla öğrenci sayısı. Zaten daha fazlaysa öğrenciler kalır, ancak kimse onlara katılamaz.</t>
   </page>
 </language>

@@ -37,9 +37,13 @@
     <t id="75">Sessione interrotta \(insegnante o studenti assenti\): %s</t>
     <t id="101">Modulo di addestramento</t>
     <t id="102">Addestramento</t>
-    <t id="103">Modulo di stazione in cui un insegnante addestra fino a dieci studenti in pilotaggio, ingegneria, abbordaggio e gestione. Le sessioni di addestramento si avviano dalla scheda Equipaggio della stazione.</t>
+    <t id="103">Modulo di stazione in cui un insegnante addestra fino a dieci studenti \(predefinito\) in pilotaggio, ingegneria, abbordaggio e gestione. Le sessioni di addestramento si avviano dalla scheda Equipaggio della stazione.</t>
     <t id="104">È consentito un solo modulo di addestramento per stazione.</t>
     <t id="111">Modulo di addestramento</t>
-    <t id="112">Sblocca il modulo di addestramento: un modulo di stazione in cui un insegnante addestra fino a dieci dei tuoi dipendenti.</t>
+    <t id="112">Sblocca il modulo di addestramento: un modulo di stazione in cui un insegnante addestra fino a dieci dei tuoi dipendenti \(predefinito\).</t>
+    <t id="121">Durata di un ciclo di addestramento</t>
+    <t id="122">Tempo di gioco di un ciclo. Alla fine di ogni ciclo, gli studenti possono guadagnare un punto abilità. Il costo di un ciclo non cambia. Le sessioni in corso mantengono la loro durata.</t>
+    <t id="123">Numero massimo di studenti</t>
+    <t id="124">Numero massimo di studenti per stazione. Se sono già di più, restano, ma nessuno può unirsi a loro.</t>
   </page>
 </language>

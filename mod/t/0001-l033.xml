@@ -37,9 +37,13 @@
     <t id="75">Session interrompue \(professeur ou étudiants absents\) : %s</t>
     <t id="101">Module de formation</t>
     <t id="102">Formation</t>
-    <t id="103">Module de station où un professeur forme jusqu'à dix étudiants au pilotage, à l'ingénierie, à l'abordage et à la gestion. Les sessions se lancent depuis l'onglet Équipage de la station.</t>
+    <t id="103">Module de station où un professeur forme jusqu'à dix étudiants \(par défaut\) au pilotage, à l'ingénierie, à l'abordage et à la gestion. Les sessions se lancent depuis l'onglet Équipage de la station.</t>
     <t id="104">Un seul module de formation par station.</t>
     <t id="111">Module de formation</t>
-    <t id="112">Débloque le module de formation : un module de station où un professeur forme jusqu'à dix de vos employés.</t>
+    <t id="112">Débloque le module de formation : un module de station où un professeur forme jusqu'à dix de vos employés \(par défaut\).</t>
+    <t id="121">Durée d'un cycle de formation</t>
+    <t id="122">Temps de jeu d'un cycle. À la fin de chaque cycle, les étudiants peuvent gagner un point de compétence. Le coût d'un cycle ne change pas. Les sessions en cours gardent leur durée.</t>
+    <t id="123">Nombre maximal d'étudiants</t>
+    <t id="124">Nombre maximal d'étudiants par station. S'il y en a déjà plus, ils restent, mais personne ne peut les rejoindre.</t>
   </page>
 </language>

@@ -37,9 +37,13 @@
     <t id="75">Kurz přerušen \(chybí učitel nebo studenti\): %s</t>
     <t id="101">Výcvikový modul</t>
     <t id="102">Výcvik</t>
-    <t id="103">Modul stanice, ve kterém učitel cvičí až deset studentů v pilotáži, inženýrství, výsadku a správě. Výcvikové kurzy se zahajují na kartě Posádka stanice.</t>
+    <t id="103">Modul stanice, ve kterém učitel cvičí až deset studentů \(výchozí nastavení\) v pilotáži, inženýrství, výsadku a správě. Výcvikové kurzy se zahajují na kartě Posádka stanice.</t>
     <t id="104">Na každé stanici může být pouze jeden výcvikový modul.</t>
     <t id="111">Výcvikový modul</t>
-    <t id="112">Odemkne výcvikový modul: modul stanice, ve kterém učitel cvičí až deset vašich zaměstnanců.</t>
+    <t id="112">Odemkne výcvikový modul: modul stanice, ve kterém učitel cvičí až deset vašich zaměstnanců \(výchozí nastavení\).</t>
+    <t id="121">Délka výcvikového cyklu</t>
+    <t id="122">Herní čas jednoho cyklu. Na konci každého cyklu mohou studenti získat bod dovednosti. Cena cyklu se nemění. Probíhající kurzy si ponechají svou délku.</t>
+    <t id="123">Maximální počet studentů</t>
+    <t id="124">Maximální počet studentů na stanici. Pokud jich je již více, zůstanou, ale nikdo další se nemůže přidat.</t>
   </page>
 </language>

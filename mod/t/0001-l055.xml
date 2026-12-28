@@ -37,9 +37,13 @@
     <t id="75">Sessão interrompida \(professor ou estudantes ausentes\): %s</t>
     <t id="101">Módulo de treinamento</t>
     <t id="102">Treinamento</t>
-    <t id="103">Módulo de estação onde um professor treina até dez estudantes em pilotagem, engenharia, abordagem e gestão. As sessões de treinamento são iniciadas na aba Equipe da estação.</t>
+    <t id="103">Módulo de estação onde um professor treina até dez estudantes \(por padrão\) em pilotagem, engenharia, abordagem e gestão. As sessões de treinamento são iniciadas na aba Equipe da estação.</t>
     <t id="104">Apenas um módulo de treinamento por estação.</t>
     <t id="111">Módulo de treinamento</t>
-    <t id="112">Desbloqueia o módulo de treinamento: um módulo de estação onde um professor treina até dez de seus funcionários.</t>
+    <t id="112">Desbloqueia o módulo de treinamento: um módulo de estação onde um professor treina até dez de seus funcionários \(por padrão\).</t>
+    <t id="121">Duração de um ciclo de treinamento</t>
+    <t id="122">Tempo de jogo de um ciclo. Ao final de cada ciclo, os estudantes podem ganhar um ponto de habilidade. O custo de um ciclo não muda. As sessões em andamento mantêm sua duração.</t>
+    <t id="123">Número máximo de estudantes</t>
+    <t id="124">Número máximo de estudantes por estação. Se já houver mais, eles permanecem, mas ninguém pode se juntar a eles.</t>
   </page>
 </language>

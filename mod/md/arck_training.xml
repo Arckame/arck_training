@@ -8,7 +8,8 @@
        a station that lost its module is dropped by FixTransfers. Each change is sent to the Lua side
        (ui/arck_training.lua): "arckTrainingEquipped" / "arckTrainingUnequipped" (param = station).
      - Sessions: global.$ArckTraining_Sessions, table station -> table[$start, $end, $total (cycles), $done, $next (time
-       of the next cycle)]. A station without entry has no session.
+       of the next cycle), $cycle (time per cycle; absent from the sessions started with version 1.0:
+       30 min)]. A station without entry has no session.
      - The Lua side starts / cancels a session through the crew tab of the station:
        AddUITriggeredEvent("ArckTraining", "start_<cycles>" | "cancel", station).
      - Teacher and students: post arck_teacher and role arck_student, defined by the mod (libraries/posts.xml,
@@ -16,8 +17,12 @@
        used. Lookups in global.$ArckTraining_TeacherPost / global.$ArckTraining_StudentRole (library Setup).
      - Start: 1 teacher and at least 1 student on board are required;
        costs, per cycle, 200 Cr for the teacher plus 100 Cr per student, paid at once for
-       all cycles (no refund on cancellation). Duration 30 min to 24 h in steps of 30 min
-       (1 to 48 cycles), one cycle every global.$ArckTraining_CycleTime (30 min).
+       all cycles (no refund on cancellation). 1 to 48 cycles (30 min to 24 h with the default settings).
+     - Settings: global.$ArckTraining_CycleMinutes (game minutes per cycle, default 30; a session keeps the value it was
+       started with) and global.$ArckTraining_MaxStudents (students per station, default 10; applied by the Lua side
+       only). Set back to the defaults on every game load (ResetSettings), then changed by md/arck_training_options.xml
+       if the optional mod "Mod Support APIs" is there. Sent to the Lua side (library SendSettings): event
+       "arckTrainingSettings", param "<minutes per cycle>;<students per station>".
      - Cycle (library Cycle): for each student on board, at most 1 skill point per cycle: eligible skills = those among
        piloting, engineering, boarding and management lower than the teacher's; if any, 50 % chance of progress, then
        +1 point to one of them drawn uniformly (so never above the teacher). Morale, apart: 50 % chance of +1 point for
@@ -32,6 +37,24 @@
      Every log line starts with [ArckTraining]. -->
 <mdscript name="ArckTraining" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
   <cues>
+    <!-- Default settings, before the options (sent at least 1 s after the load, see md/arck_training_options.xml): the
+         values saved with the game must not outlive the options mod. -->
+    <cue name="ResetSettings" instantiate="true">
+      <conditions>
+        <event_game_loaded />
+      </conditions>
+      <actions>
+        <set_value name="global.$ArckTraining_CycleMinutes" exact="30" />
+        <set_value name="global.$ArckTraining_MaxStudents" exact="10" />
+      </actions>
+    </cue>
+
+    <library name="SendSettings" purpose="run_actions">
+      <actions>
+        <raise_lua_event name="'arckTrainingSettings'" param="'' + global.$ArckTraining_CycleMinutes + ';' + global.$ArckTraining_MaxStudents" />
+      </actions>
+    </library>
+
     <cue name="OnGameLoaded" instantiate="true">
       <conditions>
         <event_game_loaded />
@@ -39,6 +62,7 @@
       <delay exact="5s" />
       <actions>
         <run_actions ref="Setup" />
+        <run_actions ref="SendSettings" />
         <add_encyclopedia_entry type="researchables" item="'research_arck_training_module'" />
         <do_if value="ware.research_arck_training_module.research.unlocked">
           <add_blueprints wares="ware.module_arck_training_01" />
@@ -75,7 +99,6 @@
         </do_if>
         <set_value name="global.$ArckTraining_TeacherPost" exact="controlpost.{'arck_teacher'}" />
         <set_value name="global.$ArckTraining_StudentRole" exact="entityrole.{'arck_student'}" />
-        <set_value name="global.$ArckTraining_CycleTime" exact="30min" />
       </actions>
     </library>
 
@@ -272,7 +295,7 @@
         </do_if>
         <do_else>
           <set_value name="$Cycles" exact="0" />
-          <do_for_each name="$C" in="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]" comment="48 cycles of 30 min = 24 h, the longest session">
+          <do_for_each name="$C" in="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]" comment="48 cycles, the longest session">
             <do_if value="$Request == 'start_' + $C">
               <set_value name="$Cycles" exact="$C" />
             </do_if>
@@ -317,9 +340,10 @@
         </do_elseif>
         <do_else>
           <reward_player money="-$Cost" />
-          <set_value name="$Total" exact="$Cycles" comment="each cycle lasts global.$ArckTraining_CycleTime" />
-          <set_value name="global.$ArckTraining_Sessions.{$Station}" exact="table[$start = player.age, $end = player.age + $Total * global.$ArckTraining_CycleTime, $total = $Total, $done = 0, $next = player.age + global.$ArckTraining_CycleTime]" />
-          <debug_text text="'[ArckTraining] Session started on ' + $Station.knownname + ': ' + $Total + ' cycles of ' + global.$ArckTraining_CycleTime + ' s, teacher ' + $Teacher.knownname + ', ' + $Students + ' students, cost ' + $CostCredits + ' Cr'" filter="error" />
+          <set_value name="$Total" exact="$Cycles" />
+          <set_value name="$CycleTime" exact="global.$ArckTraining_CycleMinutes * 1min" />
+          <set_value name="global.$ArckTraining_Sessions.{$Station}" exact="table[$start = player.age, $end = player.age + $Total * $CycleTime, $total = $Total, $done = 0, $next = player.age + $CycleTime, $cycle = $CycleTime]" />
+          <debug_text text="'[ArckTraining] Session started on ' + $Station.knownname + ': ' + $Total + ' cycles of ' + $CycleTime + ' s, teacher ' + $Teacher.knownname + ', ' + $Students + ' students, cost ' + $CostCredits + ' Cr'" filter="error" />
           <show_notification text="[{79314,102}, {79314,72}.[$Station.knownname]]" />
         </do_else>
         <run_actions ref="SendState">
@@ -386,7 +410,7 @@
                 <param name="Station" value="$Station" />
               </run_actions>
               <set_value name="$Session.$done" exact="1" operation="add" />
-              <set_value name="$Session.$next" exact="$Session.$next + global.$ArckTraining_CycleTime" />
+              <set_value name="$Session.$next" exact="$Session.$next + (if $Session.$cycle? then $Session.$cycle else 30min)" />
               <debug_text text="'[ArckTraining] Cycle ' + $Session.$done + '/' + $Session.$total + ' done on ' + $Station.knownname" filter="error" />
               <do_if value="$Session.$done ge $Session.$total">
                 <run_actions ref="StopSession">

@@ -11,15 +11,16 @@ managers.
 
 - **A new station module**, unlocked by a research at your Headquarters. It
   is a "welfare" module, with a maximum of one per station.
-- **One teacher, up to ten students** per station, assigned with the game's
-  usual menus.
-- **Paid training sessions** from 30 minutes to 24 hours, started from the
-  station's Crew tab.
+- **One teacher, up to ten students** (by default) per station, assigned with
+  the game's usual menus.
+- **Paid training sessions** from 30 minutes to 24 hours (by default), started
+  from the station's Crew tab.
 - **Four skills taught**: piloting, engineering, boarding and management.
   Morale improves too.
 - **A limit to keep it balanced**: students never surpass their teacher, so
   your best people matter.
 - **Available in the 16 languages of the game.** No DLC or other mod required.
+- **Two optional settings**, if you also use SirNukes' *Mod Support APIs*.
 
 ## Why this mod?
 
@@ -131,8 +132,11 @@ A notification tells you when the session ends.
 
 ### Cost
 
-The whole session is paid when it starts. Each 30-minute cycle costs **200 Cr
+The whole session is paid when it starts. Each cycle (30 minutes by default)
+costs **200 Cr
 for the teacher** and **100 Cr per student**.
+
+With the default settings:
 
 | Duration | 1 student | 5 students | 10 students |
 |----------|----------:|-----------:|------------:|
@@ -144,14 +148,14 @@ for the teacher** and **100 Cr per student**.
 ## 7. How students progress
 
 Skills are measured in points: 3 points make one star, up to 15 points (5
-stars). At the end of each 30-minute cycle:
+stars). At the end of each cycle (30 minutes by default):
 
 - **Skills**: each student has a 50% chance to gain 1 point in one skill,
   picked at random among those where they are **below the teacher**.
 - **Morale**: each student, and the teacher, has a 50% chance to gain 1
   point. Morale is not limited by the teacher's level.
 
-On average, a student gains one skill point per hour, or one star every three
+On average, with the default settings, a student gains one skill point per hour, or one star every three
 hours. Durations are in game time, so SETA speeds them up.
 
 ### Choosing a good teacher
@@ -172,6 +176,29 @@ Students stay on the station until you move them:
   the role you want them to have on the ship;
 - **to any other job**, such as captain or station manager: right-click them
   and choose **Work somewhere else for me**.
+
+## 9. Settings (optional)
+
+With SirNukes' [Mod Support APIs](https://www.nexusmods.com/x4foundations/mods/503)
+installed, the game's options menu has an **Extension Options** page, where the
+**Training Module** section offers two settings:
+
+| Setting | Default | Range |
+|---------|--------:|------:|
+| Training cycle duration | 30 min | 10 to 60 min |
+| Maximum number of students per station | 10 | 1 to 30 |
+
+- A session lasts from 1 to 48 cycles, so its duration follows the first
+  setting: up to 8 hours with 10-minute cycles, up to 48 hours with 60-minute
+  cycles.
+- The cost and the chances of progress are **per cycle**: shorter cycles train
+  faster, for the same price per cycle.
+- A running session keeps the cycle duration it was started with.
+- If a station already has more students than the new maximum, they stay, but
+  nobody can join them.
+- The settings are shared by all your saved games.
+
+Without that mod, Arck Training works with the default values.
 
 ## Troubleshooting
 
