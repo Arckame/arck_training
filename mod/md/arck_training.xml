@@ -229,8 +229,10 @@
                   <signal_objects object="$Former" param="'npc_state_reinit'" />
                 </do_if>
               </do_if>
-              <do_elseif value="$Former and not $Teacher">
-                <debug_text text="'[ArckTraining] No teacher left on ' + $Station.knownname + ' (' + $Station.idcode + '), the former one no longer exists: dismissed, reassigned or lost' + (if global.$ArckTraining_Sessions? and global.$ArckTraining_Sessions.{$Station}? then ' (session running)' else '')" filter="error" />
+              <!-- lost: only during a session, when the Lua side keeps the teacher from being fired or reassigned (otherwise
+                   the game may also destroy the character of a teacher who simply left) -->
+              <do_elseif value="$Former and not $Teacher and global.$ArckTraining_Sessions? and global.$ArckTraining_Sessions.{$Station}?">
+                <debug_text text="'[ArckTraining] No teacher left on ' + $Station.knownname + ' (' + $Station.idcode + ') during a session: the former one no longer exists'" filter="error" />
               </do_elseif>
               <run_actions ref="SendState">
                 <param name="Station" value="$Station" />
